@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci --prefix restaurant-pos",
+  "buildCommand": "npm run build --prefix restaurant-pos --workspace=@restaurant-pos/frontend",
+  "outputDirectory": "restaurant-pos/apps/frontend/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
