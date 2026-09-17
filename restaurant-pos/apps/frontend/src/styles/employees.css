@@ -1,0 +1,21 @@
+/* ── Employee Avatar ───────────────────────────────────── */
+.emp-avatar {
+  width: 36px; height: 36px;
+  border-radius: var(--r-full);
+  background: var(--grad-primary);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.emp-name  { font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--text); }
+.emp-email { font-size: var(--text-xs); color: var(--text-muted); margin-top: 1px; }
+.emp-code  { font-family: 'Courier New', monospace; font-size: var(--text-xs); color: var(--text-secondary); }
+
+/* ── Attendance Status ─────────────────────────────────── */
+.att-PRESENT   { background: var(--success-light); color: var(--success); }
+.att-ABSENT    { background: var(--danger-light);  color: var(--danger); }
+.att-HALF_DAY  { background: var(--warning-light); color: var(--warning-hover); }
+.att-LEAVE     { background: var(--primary-light); color: var(--primary); }

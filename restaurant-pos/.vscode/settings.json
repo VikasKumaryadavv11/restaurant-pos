@@ -1,0 +1,39 @@
+{
+  "json.schemaDownload.enable": true,
+  "json.schemas": [
+    {
+      "fileMatch": ["package.json"],
+      "url": "https://json.schemastore.org/package.json"
+    },
+    {
+      "fileMatch": [".eslintrc", ".eslintrc.json", ".eslintrc.js"],
+      "url": "https://json.schemastore.org/eslintrc.json"
+    },
+    {
+      "fileMatch": ["tsconfig.json", "tsconfig.*.json", "tsconfig-*.json"],
+      "url": "https://json.schemastore.org/tsconfig.json"
+    },
+    {
+      "fileMatch": [".prettierrc", ".prettierrc.json"],
+      "url": "https://json.schemastore.org/prettierrc.json"
+    }
+  ],
+  "json.schemaStore.enable": false,
+  "security.workspace.trust.untrustedFiles": "open",
+  "code-runner.executorMap": {
+    "typescript": "npx tsx"
+  },
+  "code-runner.runInTerminal": true,
+  "code-runner.fileDirectoryAsCwd": true,
+  "css.validate": false,
+  "scss.validate": false,
+  "less.validate": false,
+  "css.lint.unknownAtRules": "ignore",
+  "css.customData": [".vscode/tailwind.css-data.json"],
+  "tailwindCSS.includeLanguages": {
+    "plaintext": "html"
+  },
+  "files.associations": {
+    "*.css": "tailwindcss"
+  }
+}

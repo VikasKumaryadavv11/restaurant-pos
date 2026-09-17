@@ -1,0 +1,134 @@
+@import './variables.css';
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 14px; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  font-size: var(--text-base);
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Guarantee white background on print — defeats dark mode and
+   any background set by CSS variables or the app shell */
+@media print {
+  html, body {
+    background: #fff !important;
+    background-color: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+
+a { text-decoration: none; color: inherit; }
+button { border: none; cursor: pointer; font-family: inherit; background: none; }
+input, textarea, select { font-family: inherit; outline: none; }
+img { max-width: 100%; display: block; }
+ul, ol { list-style: none; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--r-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* Focus ring */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--r-sm); }
+
+/* Selection */
+::selection { background: var(--primary-light); color: var(--primary-dark); }
+
+/* Keyframes */
+@keyframes fadeIn       { from{opacity:0}                          to{opacity:1} }
+@keyframes fadeInUp     { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeInDown   { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes scaleIn      { from{opacity:0;transform:scale(0.94)}    to{opacity:1;transform:scale(1)} }
+@keyframes slideInLeft  { from{transform:translateX(-100%)}        to{transform:translateX(0)} }
+@keyframes slideInRight { from{transform:translateX(20px);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes spin         { to{transform:rotate(360deg)} }
+@keyframes pulse        { 0%,100%{opacity:1} 50%{opacity:.45} }
+@keyframes shimmer      { 0%{background-position:-600px 0} 100%{background-position:600px 0} }
+@keyframes ripple       { 0%{transform:scale(0);opacity:.5} 100%{transform:scale(4);opacity:0} }
+@keyframes bounce-in    { 0%{opacity:0;transform:scale(.7)} 70%{transform:scale(1.04)} 100%{opacity:1;transform:scale(1)} }
+@keyframes count-up     { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes toast-in     { from{transform:translateX(110%);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes progress     { from{width:0} to{width:100%} }
+@keyframes live-pulse   { 0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.4)} 70%{box-shadow:0 0 0 6px rgba(22,163,74,0)} }
+
+/* Utility */
+.page-enter    { animation: fadeInUp var(--t-base) both; }
+.anim-fade-in  { animation: fadeIn var(--t-base) both; }
+.anim-scale-in { animation: scaleIn var(--t-base) both; }
+.anim-slide-right { animation: slideInRight var(--t-base) both; }
+
+.stagger > *:nth-child(1) { animation-delay:0ms }
+.stagger > *:nth-child(2) { animation-delay:50ms }
+.stagger > *:nth-child(3) { animation-delay:100ms }
+.stagger > *:nth-child(4) { animation-delay:150ms }
+.stagger > *:nth-child(5) { animation-delay:200ms }
+.stagger > *:nth-child(6) { animation-delay:250ms }
+.stagger > *:nth-child(7) { animation-delay:300ms }
+.stagger > *:nth-child(8) { animation-delay:350ms }
+
+/* Skeleton */
+.skeleton {
+  background: linear-gradient(90deg, var(--border) 25%, var(--bg-hover) 50%, var(--border) 75%);
+  background-size: 600px 100%;
+  animation: shimmer 1.5s ease infinite;
+  border-radius: var(--r-md);
+}
+.skeleton-text   { height: 13px; border-radius: var(--r-full); }
+.skeleton-title  { height: 20px; border-radius: var(--r-full); }
+.skeleton-card   { height: 100px; }
+.skeleton-avatar { width: 36px; height: 36px; border-radius: var(--r-full); }
+
+/* Spinner */
+.spinner {
+  display: inline-block;
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin .65s linear infinite;
+}
+.spinner-dark { border-color: var(--border); border-top-color: var(--primary); }
+.spinner-lg   { width: 32px; height: 32px; border-width: 3px; }
+
+/* Live dot */
+.live-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  background: var(--success);
+  border-radius: 50%;
+  animation: live-pulse 2s ease infinite;
+}
+
+/* Hover lift */
+.hover-lift { transition: transform var(--t-base), box-shadow var(--t-base); }
+.hover-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+/* Ripple */
+.ripple { position: relative; overflow: hidden; }
+.ripple::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle, rgba(255,255,255,.25) 0%, transparent 70%);
+  transform: scale(0); opacity: 0;
+  transition: transform .5s, opacity .5s;
+}
+.ripple:active::after { transform: scale(4); opacity: 0; transition: 0s; }
+
+/* Truncate */
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Visually hidden */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }

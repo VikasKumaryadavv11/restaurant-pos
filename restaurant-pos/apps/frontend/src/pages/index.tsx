@@ -1,0 +1,11 @@
+export { default as POSPage }       from './pos/POSPage';
+export { default as MenuPage }      from './menu/MenuPage';
+export { default as OrdersPage }    from './orders/OrdersPage';
+export { default as KitchenPage }   from './kitchen/KitchenPage';
+export { default as TablesPage }    from './tables/TablesPage';
+export { default as CustomersPage } from './customers/CustomersPage';
+export { default as InventoryPage } from './inventory/InventoryPage';
+export { default as PurchaseRegisterPage } from './purchase-register/PurchaseRegisterPage';
+export { default as EmployeesPage } from './employees/EmployeesPage';
+export { default as ReportsPage }   from './reports/ReportsPage';
+export { default as SettingsPage }  from './settings/SettingsPage';

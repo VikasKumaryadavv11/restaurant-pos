@@ -1,0 +1,8 @@
+Restaurant POS - License
+
+Copyright (c) 2024 Your Company Name. All rights reserved.
+
+This software is proprietary and confidential. Unauthorized copying,
+distribution, or modification of this software is strictly prohibited.
+
+For support, contact: support@yourcompany.com

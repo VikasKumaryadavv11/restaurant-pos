@@ -1,0 +1,115 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# electron-builder.yml — Restaurant POS Desktop
+# Generates:
+#   • Restaurant_POS_Setup_1.0.0.exe   (NSIS installer)
+#   • Restaurant_POS_Portable_1.0.0.exe (portable single-file)
+# ─────────────────────────────────────────────────────────────────────────────
+
+appId: com.restaurantpos.desktop
+productName: Restaurant POS
+copyright: "Copyright © 2024 Restaurant POS. All rights reserved."
+
+# ── Directories ───────────────────────────────────────────────────────────────
+directories:
+  output: ../dist-electron
+  buildResources: assets
+
+# ── Entry point ───────────────────────────────────────────────────────────────
+# main.js is compiled from main.ts by tsc
+files:
+  - dist/**/*
+  - "!dist/**/*.map"
+
+# ── Extra resources bundled into the installer ────────────────────────────────
+# These land in resources/ inside the installed app
+extraResources:
+  # Compiled backend (Node.js Express app)
+  - from: "../apps/backend"
+    to: "backend"
+    filter:
+      - "dist/**/*"
+      - "prisma/schema.prisma"
+      - "prisma/migrations/**/*"
+      - "node_modules/**/*"
+      - "!node_modules/.cache/**"
+      - "!node_modules/**/*.md"
+      - "!node_modules/**/*.map"
+      - "!node_modules/**/test/**"
+      - "!node_modules/**/tests/**"
+      - "!node_modules/**/__tests__/**"
+      - "!node_modules/**/example/**"
+      - "!node_modules/**/examples/**"
+  # Built React frontend (served by Express as static files)
+  - from: "../apps/frontend/dist"
+    to: "frontend"
+    filter:
+      - "**/*"
+  # Application icons
+  - from: "assets/icons"
+    to: "icons"
+    filter:
+      - "**/*"
+
+# ── Windows build ─────────────────────────────────────────────────────────────
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: assets/icons/icon.ico
+  # Verify the app is signed (set to false if no code-signing cert)
+  verifyUpdateCodeSignature: false
+  # Request admin rights for installation
+  requestedExecutionLevel: requireAdministrator
+
+# ── NSIS Installer ────────────────────────────────────────────────────────────
+nsis:
+  # Installer filename
+  artifactName: "Restaurant_POS_Setup_${version}.exe"
+
+  # Install to Program Files
+  installerIcon: assets/icons/installer.ico
+  uninstallerIcon: assets/icons/installer.ico
+  installerHeaderIcon: assets/icons/installer.ico
+
+  # Installation directory
+  installDir: "$PROGRAMFILES64\\Restaurant POS"
+
+  # One-click vs guided installer
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: true
+
+  # Shortcuts
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  menuCategory: "Restaurant POS"
+  shortcutName: "Restaurant POS"
+
+  # License agreement
+  license: assets/LICENSE.txt
+
+  # Run after install
+  runAfterFinish: true
+
+  # Preserve user data on update/uninstall
+  # The userData directory (%APPDATA%\Restaurant POS) is NOT deleted
+  deleteAppDataOnUninstall: false
+
+  # Custom NSIS script for extra installer pages and logic
+  include: assets/installer.nsh
+
+  # Installer UI language
+  language: 1033
+
+# ── Portable ──────────────────────────────────────────────────────────────────
+portable:
+  artifactName: "Restaurant_POS_Portable_${version}.exe"
+  requestExecutionLevel: requireAdministrator
+
+# ── Publish (disabled — local build only) ─────────────────────────────────────
+publish: null
+
+# ── Compression ───────────────────────────────────────────────────────────────
+compression: maximum

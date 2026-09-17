@@ -1,0 +1,97 @@
+/* =============================================================
+   SETTINGS.CSS
+   FIX: Removed max-width:640px from settings-panel so the form
+   uses available width. Settings panels are now full-width cards.
+   ============================================================= */
+
+.settings-tab-bar {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-5);
+  width: 100%;
+}
+
+.settings-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 9px var(--sp-4);
+  border-radius: var(--r-lg);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--t-fast);
+  white-space: nowrap;
+}
+.settings-tab-btn:hover  { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.settings-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 8px rgba(37,99,235,.25); }
+
+/* FIX: was max-width:640px — now full width, no restriction */
+.settings-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: var(--sp-6);
+  box-shadow: var(--shadow-sm);
+  width: 100%;          /* FIX: fill available width */
+  max-width: none;      /* FIX: remove old 640px cap */
+}
+
+/* Inner form grid — 2 cols on wide, 1 col on narrow */
+.settings-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--sp-4);
+  width: 100%;
+}
+
+/* ── Logo Upload ─────────────────────────────────────────── */
+.logo-upload-area {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-5);
+  flex-wrap: wrap;
+}
+.logo-preview {
+  width: 80px; height: 80px;
+  border-radius: var(--r-xl);
+  background: var(--bg);
+  border: 2px dashed var(--border);
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  flex-shrink: 0;
+}
+.logo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.logo-upload-hint { font-size: var(--text-xs); color: var(--text-muted); margin-top: 4px; }
+
+/* ── Tax Info Box ────────────────────────────────────────── */
+.tax-info-box {
+  background: var(--primary-light);
+  border: 1px solid #BFDBFE;
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  width: 100%;
+}
+.tax-info-total { font-size: var(--text-md); font-weight: var(--fw-bold); color: var(--primary); }
+.tax-info-sub   { font-size: var(--text-xs); color: var(--primary); opacity: 0.75; margin-top: 3px; }
+
+/* ── Save Success Banner ─────────────────────────────────── */
+.save-success {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  background: var(--success-light);
+  border: 1px solid #BBF7D0;
+  color: var(--success);
+  padding: 8px 16px;
+  border-radius: var(--r-lg);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  animation: fadeInDown var(--t-base) both;
+}

@@ -1,0 +1,559 @@
+/* =============================================================
+   PRINT.CSS — Bill Printing Module
+   ============================================================= */
+
+/* ── Receipt Root ─────────────────────────────────────────── */
+.receipt-root {
+  font-family: 'Courier New', Courier, monospace;
+  color: #000 !important;
+  background: #fff !important;
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ── Thermal 80mm ─────────────────────────────────────────── */
+.receipt-thermal {
+  width: 100%;
+  max-width: 302px;
+  margin: 0 auto;
+  padding: 12px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ── A4 ───────────────────────────────────────────────────── */
+.receipt-a4 {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 32px 40px;
+  font-size: 13px;
+  line-height: 1.6;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* ── Header ───────────────────────────────────────────────── */
+.receipt-header { text-align: center; margin-bottom: 8px; }
+
+.receipt-logo {
+  max-width: 80px;
+  max-height: 80px;
+  object-fit: contain;
+  margin: 0 auto 6px;
+  display: block;
+}
+.receipt-a4 .receipt-logo { max-width: 120px; max-height: 100px; }
+
+.receipt-restaurant-name {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+.receipt-a4 .receipt-restaurant-name { font-size: 22px; letter-spacing: 2px; }
+
+.receipt-meta-line { font-size: 11px; color: #333; margin-bottom: 1px; }
+.receipt-a4 .receipt-meta-line { font-size: 12px; }
+
+/* ── Dividers ─────────────────────────────────────────────── */
+.receipt-divider-dashed {
+  border: none;
+  border-top: 1px dashed #555;
+  margin: 8px 0;
+}
+.receipt-divider-solid {
+  border: none;
+  border-top: 2px solid #000;
+  margin: 6px 0;
+}
+.receipt-a4 .receipt-divider-dashed { border-top: 1px dashed #bbb; margin: 12px 0; }
+.receipt-a4 .receipt-divider-solid  { border-top: 2px solid #333; margin: 10px 0; }
+
+/* ── Info Grid ────────────────────────────────────────────── */
+.receipt-info-grid { margin: 6px 0; }
+.receipt-info-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+.receipt-a4 .receipt-info-row { font-size: 12px; margin-bottom: 4px; }
+.receipt-info-label { color: #555; flex-shrink: 0; margin-right: 8px; }
+.receipt-info-value { font-weight: 600; text-align: right; word-break: break-word; }
+
+/* ── Items — Thermal ──────────────────────────────────────── */
+.receipt-items-thermal { margin: 6px 0; }
+.receipt-item-thermal  { margin-bottom: 6px; }
+.receipt-item-thermal-name { font-weight: 600; font-size: 12px; word-break: break-word; }
+.receipt-item-thermal-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #333;
+  padding-left: 8px;
+}
+
+/* ── Items — A4 Table ─────────────────────────────────────── */
+.receipt-items-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 12px;
+}
+.receipt-items-table thead tr { border-bottom: 2px solid #000; }
+.receipt-th-item,
+.receipt-th-qty,
+.receipt-th-price,
+.receipt-th-total {
+  padding: 6px 4px;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.receipt-th-item  { text-align: left;   width: 50%; }
+.receipt-th-qty   { text-align: center; width: 10%; }
+.receipt-th-price { text-align: right;  width: 20%; }
+.receipt-th-total { text-align: right;  width: 20%; }
+.receipt-item-row td {
+  padding: 5px 4px;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+}
+.receipt-td-item  { text-align: left; }
+.receipt-td-qty   { text-align: center; }
+.receipt-td-price { text-align: right; }
+.receipt-td-total { text-align: right; font-weight: 600; }
+
+/* ── Tax Tag ──────────────────────────────────────────────── */
+.receipt-tax-tag {
+  display: inline-block;
+  font-size: 9px;
+  color: #666;
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+/* ── Totals ───────────────────────────────────────────────── */
+.receipt-totals { margin: 4px 0; }
+.receipt-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.receipt-a4 .receipt-total-row { font-size: 13px; margin-bottom: 5px; }
+.receipt-discount-row { color: #16a34a; font-weight: 600; }
+
+/* ── Grand Total ──────────────────────────────────────────── */
+.receipt-grand-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 4px 0;
+}
+.receipt-a4 .receipt-grand-total-row { font-size: 18px; padding: 8px 0; }
+
+/* ── Split Row ────────────────────────────────────────────── */
+.receipt-split-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-style: italic;
+  color: #555;
+}
+
+/* ── Footer ───────────────────────────────────────────────── */
+.receipt-footer { text-align: center; margin-top: 8px; padding-top: 4px; }
+.receipt-footer-msg {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.receipt-a4 .receipt-footer-msg { font-size: 14px; }
+.receipt-footer-sub { font-size: 9px; color: #888; }
+
+/* =============================================================
+   UPI QR SECTION
+   Position: between Payment Method row and Thank You footer
+   ============================================================= */
+
+.receipt-upi-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0 4px;
+  gap: 0;
+}
+
+/* "SCAN TO PAY" heading */
+.receipt-upi-heading {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 6px;
+}
+.receipt-a4 .receipt-upi-heading { font-size: 13px; margin-bottom: 10px; }
+
+/* QR image box — white bg, no border, quiet margin */
+.receipt-upi-qr-box {
+  background: #fff;
+  padding: 4px;
+  display: inline-block;
+  margin-bottom: 6px;
+  line-height: 0;
+}
+
+/* ── QR SIZE: 80px for thermal (≈21mm), 130px for A4 ── */
+.receipt-upi-qr {
+  display: block;
+  width: 80px;
+  height: 80px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.receipt-a4 .receipt-upi-qr { width: 130px; height: 130px; }
+
+/* Each metadata field: label on top, value below, centered */
+.receipt-upi-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 3px 0;
+  width: 100%;
+  text-align: center;
+}
+
+.receipt-upi-field-label {
+  font-size: 9px;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.receipt-a4 .receipt-upi-field-label { font-size: 11px; }
+
+.receipt-upi-field-value {
+  font-size: 11px;
+  font-weight: 700;
+  color: #000;
+  word-break: break-all;
+  line-height: 1.4;
+}
+.receipt-a4 .receipt-upi-field-value { font-size: 13px; }
+
+/* Amount value — slightly larger */
+.receipt-upi-amount {
+  font-size: 13px !important;
+  letter-spacing: 0.3px;
+}
+.receipt-a4 .receipt-upi-amount { font-size: 16px !important; }
+
+/* Transaction ref — monospace, smaller */
+.receipt-upi-ref {
+  font-size: 10px !important;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.3px;
+}
+.receipt-a4 .receipt-upi-ref { font-size: 11px !important; }
+
+/* Status colours — screen only (print overrides below) */
+.receipt-upi-status-pending {
+  color: #b45309 !important;
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.receipt-upi-status-paid {
+  color: #15803d !important;
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* PAID badge */
+.receipt-upi-paid-badge {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  border: 2px solid #15803d;
+  color: #15803d;
+  padding: 3px 16px;
+  border-radius: 3px;
+  display: inline-block;
+  margin-bottom: 6px;
+}
+.receipt-a4 .receipt-upi-paid-badge {
+  font-size: 24px;
+  padding: 5px 24px;
+  border-width: 3px;
+}
+
+/* =============================================================
+   PRINT MODAL — Screen styles
+   ============================================================= */
+
+.print-modal-overlay { z-index: 600; }
+
+.print-modal-container {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.2);
+  width: 100%;
+  max-width: 680px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  animation: scaleIn 200ms ease both;
+  overflow: hidden;
+}
+
+.print-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.print-modal-title { font-size: 15px; font-weight: 700; color: #1e293b; }
+.print-modal-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.print-mode-toggle {
+  display: flex;
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.print-mode-btn {
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: #64748b;
+  transition: all 120ms ease;
+  white-space: nowrap;
+}
+.print-mode-btn.active {
+  background: #fff;
+  color: #2563eb;
+  box-shadow: 0 1px 4px rgba(0,0,0,.1);
+}
+.print-mode-btn:hover:not(.active) { color: #1e293b; }
+
+.print-preview-area {
+  flex: 1;
+  overflow-y: auto;
+  background: #94a3b8;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.print-preview-paper {
+  background: #fff;
+  box-shadow: 0 4px 24px rgba(0,0,0,.25);
+  border-radius: 4px;
+}
+.print-preview-thermal { width: 302px; min-height: 400px; }
+.print-preview-a4      { width: 100%; max-width: 595px; min-height: 500px; }
+
+.print-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-top: 1px solid #e2e8f0;
+  flex-shrink: 0;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.print-modal-footer-hint { font-size: 11px; color: #94a3b8; }
+
+.print-only-receipt { display: none; }
+
+/* =============================================================
+   @PAGE — must be at top level, NOT nested inside @media print.
+   Chrome ignores @page when nested. These rules set paper size
+   for thermal (80mm roll) and A4 invoice.
+   data-print-mode attribute is set by PrintModal before window.print().
+   ============================================================= */
+
+@page { size: A4; margin: 15mm 20mm; }
+
+html[data-print-mode='thermal'] {
+  /* Overridden by the thermal @page below */
+}
+
+/* Thermal roll: 80mm wide, auto height */
+@media print {
+  /* ── 1. Wipe the entire page to white ── */
+  html, body {
+    background: #fff !important;
+    background-color: #fff !important;
+    color: #000 !important;
+    /* Defeat dark-mode CSS variables */
+    --bg:         #fff !important;
+    --bg-card:    #fff !important;
+    --bg-hover:   #fff !important;
+    --text:       #000 !important;
+    --text-secondary: #333 !important;
+    --text-muted: #555 !important;
+    --border:     #ccc !important;
+    --sidebar-bg: #fff !important;
+  }
+
+  /* ── 2. Hide every screen element ── */
+  body > *:not(.print-only-receipt) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* ── 3. Specifically kill the modal overlay and its backdrop ── */
+  .modal-overlay,
+  .print-modal-overlay,
+  .app-shell,
+  .sidebar,
+  .topbar,
+  .main-content,
+  .print-modal-container,
+  .print-modal-header,
+  .print-modal-footer,
+  .print-preview-area,
+  .print-preview-paper {
+    display: none !important;
+    visibility: hidden !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    opacity: 0 !important;
+  }
+
+  /* ── 4. Show only the hidden receipt clone ── */
+  .print-only-receipt {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    z-index: auto !important;
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* ── 5. Thermal layout (80mm) ── */
+  html[data-print-mode='thermal'] .print-only-receipt .receipt-root {
+    max-width: 72mm !important;
+    width: 72mm !important;
+    margin: 0 !important;
+    padding: 2mm !important;
+    font-size: 11px !important;
+  }
+
+  /* ── 6. A4 layout ── */
+  html[data-print-mode='a4'] .print-only-receipt .receipt-root,
+  html:not([data-print-mode]) .print-only-receipt .receipt-root {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  /* ── 7. Receipt internals — white background, black text ── */
+  .receipt-root {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    border: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Every element inside receipt: black text, transparent bg */
+  .receipt-root *:not(img):not(.receipt-upi-qr-box) {
+    color: #000 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    border-color: #000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Dashed dividers keep their dashed style */
+  .receipt-divider-dashed {
+    border-top: 1px dashed #000 !important;
+  }
+  .receipt-divider-solid {
+    border-top: 2px solid #000 !important;
+  }
+
+  /* Table borders */
+  .receipt-items-table thead tr {
+    border-bottom: 2px solid #000 !important;
+  }
+  .receipt-item-row td {
+    border-bottom: 1px solid #ccc !important;
+  }
+
+  /* ── 8. QR box: white bg so QR modules are scannable ── */
+  .receipt-upi-qr-box {
+    background: #fff !important;
+    background-color: #fff !important;
+    padding: 4px !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* QR image: force exact pixel rendering */
+  .receipt-upi-qr {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    width: 80px !important;
+    height: 80px !important;
+  }
+  html[data-print-mode='a4'] .receipt-upi-qr {
+    width: 130px !important;
+    height: 130px !important;
+  }
+
+  /* ── 9. PAID badge ── */
+  .receipt-upi-paid-badge {
+    border: 2px solid #000 !important;
+    color: #000 !important;
+    background: transparent !important;
+  }
+
+  /* ── 10. Discount row stays readable ── */
+  .receipt-discount-row {
+    color: #000 !important;
+  }
+
+  /* ── 11. Page break hints ── */
+  .receipt-header,
+  .receipt-info-grid,
+  .receipt-items-thermal,
+  .receipt-items-table,
+  .receipt-totals,
+  .receipt-upi-section,
+  .receipt-footer {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}

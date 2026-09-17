@@ -1,0 +1,61 @@
+/* ── Orders Status Tabs ────────────────────────────────── */
+.orders-status-tabs {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.orders-status-tabs::-webkit-scrollbar { height: 0; }
+
+/* ── Status Badge Colors ───────────────────────────────── */
+.status-PENDING   { background: #FFFBEB; color: #D97706; }
+.status-CONFIRMED { background: var(--primary-light); color: var(--primary); }
+.status-PREPARING { background: #FFF7ED; color: #C2410C; }
+.status-READY     { background: var(--success-light); color: var(--success); }
+.status-SERVED    { background: #F0FDFA; color: #0D9488; }
+.status-COMPLETED { background: var(--bg-hover); color: var(--text-secondary); }
+.status-CANCELLED { background: var(--danger-light); color: var(--danger); }
+
+/* ── Order Detail Modal ────────────────────────────────── */
+.order-detail-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.order-detail-meta-item { font-size: var(--text-sm); }
+.order-detail-meta-label { color: var(--text-muted); font-size: var(--text-xs); }
+.order-detail-meta-value { font-weight: var(--fw-semibold); color: var(--text); margin-top: 2px; }
+
+.order-items-list { display: flex; flex-direction: column; gap: var(--sp-2); }
+.order-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--text-sm);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.order-item-row:last-child { border-bottom: none; }
+.order-item-name { color: var(--text); }
+.order-item-amount { font-weight: var(--fw-semibold); color: var(--text); }
+
+.order-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-md);
+  font-weight: var(--fw-bold);
+  padding-top: var(--sp-3);
+  border-top: 2px solid var(--border);
+  margin-top: var(--sp-2);
+}
+.order-total-amount { color: var(--primary); }
+
+.order-notes {
+  background: var(--bg);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}

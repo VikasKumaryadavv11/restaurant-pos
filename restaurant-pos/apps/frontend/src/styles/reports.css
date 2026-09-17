@@ -1,0 +1,62 @@
+/* ── Reports Summary Cards ─────────────────────────────── */
+.reports-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--sp-3);
+}
+.report-stat {
+  border-radius: var(--r-xl);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--t-base);
+}
+.report-stat:hover { transform: translateY(-2px); }
+.report-stat-label { font-size: var(--text-xs); color: var(--text-muted); font-weight: var(--fw-medium); }
+.report-stat-value { font-size: var(--text-xl); font-weight: var(--fw-extrabold); color: var(--text); margin-top: var(--sp-1); }
+.report-stat.green .report-stat-value { color: var(--success); }
+.report-stat.blue  .report-stat-value { color: var(--primary); }
+.report-stat.purple .report-stat-value { color: #7C3AED; }
+.report-stat.orange .report-stat-value { color: #C2410C; }
+.report-stat.red   .report-stat-value { color: var(--danger); }
+
+/* ── Payment Method Cards ──────────────────────────────── */
+.pay-method-grid { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.pay-method-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3) var(--sp-4);
+  min-width: 120px;
+  text-align: center;
+}
+.pay-method-name  { font-size: var(--text-xs); color: var(--text-muted); }
+.pay-method-value { font-size: var(--text-md); font-weight: var(--fw-bold); color: var(--text); margin-top: 3px; }
+
+/* ── Expense Category Cards ────────────────────────────── */
+.exp-cat-grid { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.exp-cat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3) var(--sp-4);
+  box-shadow: var(--shadow-xs);
+}
+.exp-cat-name  { font-size: var(--text-xs); color: var(--text-muted); }
+.exp-cat-value { font-size: var(--text-md); font-weight: var(--fw-bold); color: var(--danger); margin-top: 3px; }
+
+/* ── Total Expense Card ────────────────────────────────── */
+.exp-total-card {
+  display: inline-block;
+  background: var(--danger-light);
+  border: 1px solid #FECACA;
+  border-radius: var(--r-xl);
+  padding: var(--sp-4) var(--sp-6);
+}
+.exp-total-label { font-size: var(--text-xs); color: var(--danger); font-weight: var(--fw-medium); }
+.exp-total-value { font-size: var(--text-2xl); font-weight: var(--fw-extrabold); color: var(--danger); margin-top: 3px; }
+
+/* ── Date Range Selector ───────────────────────────────── */
+.date-range-bar { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.date-range-sep { font-size: var(--text-xs); color: var(--text-muted); }

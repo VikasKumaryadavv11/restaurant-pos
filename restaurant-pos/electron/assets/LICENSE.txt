@@ -1,0 +1,39 @@
+RESTAURANT POS — END USER LICENSE AGREEMENT
+==========================================
+
+Copyright (c) 2024 Restaurant POS. All rights reserved.
+
+This software is licensed, not sold. By installing or using Restaurant POS,
+you agree to the following terms:
+
+1. GRANT OF LICENSE
+   You are granted a non-exclusive, non-transferable license to install and
+   use this software on computers owned or controlled by you, solely for your
+   internal business operations.
+
+2. RESTRICTIONS
+   You may not:
+   (a) Copy, modify, or distribute this software without written permission.
+   (b) Reverse engineer, decompile, or disassemble the software.
+   (c) Rent, lease, or lend the software to third parties.
+   (d) Remove any proprietary notices or labels on the software.
+
+3. DATA & PRIVACY
+   All restaurant data is stored locally on your machine. No data is
+   transmitted to external servers without your explicit consent.
+
+4. DISCLAIMER OF WARRANTIES
+   THIS SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+5. LIMITATION OF LIABILITY
+   IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
+   SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OF
+   THIS SOFTWARE.
+
+6. TERMINATION
+   This license is effective until terminated. It will terminate automatically
+   if you fail to comply with any term of this agreement.
+
+For support: support@restaurantpos.app

@@ -1,0 +1,389 @@
+/* =============================================================
+   LAYOUT.CSS — Complete App Shell, Sidebar, Topbar, Page Layout
+   FIX: All width/flex issues that caused narrow columns
+   ============================================================= */
+
+/* ── Root & Shell ─────────────────────────────────────────────
+   FIX: #root must be a plain block so app-shell owns the viewport
+   ──────────────────────────────────────────────────────────── */
+#root {
+  width: 100%;
+  min-height: 100vh;
+  /* No flex here — app-shell handles the layout */
+}
+
+.app-shell {
+  display: flex;
+  width: 100%;          /* FIX: always fill viewport width */
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ── Sidebar ──────────────────────────────────────────────────
+   FIX: flex-shrink:0 + exact width so it never squeezes content
+   ──────────────────────────────────────────────────────────── */
+.sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);  /* FIX: never collapse */
+  max-width: var(--sidebar-width);  /* FIX: never grow */
+  height: 100vh;
+  background: var(--grad-sidebar);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  z-index: var(--z-sticky);
+  flex-shrink: 0;       /* FIX: sidebar must never shrink */
+  transition: width var(--t-base), min-width var(--t-base);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--sidebar-border);
+  min-height: var(--navbar-h);
+  flex-shrink: 0;
+}
+
+.sidebar-brand-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--grad-primary);
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-primary);
+}
+
+.sidebar-brand-text {
+  flex: 1;
+  min-width: 0;         /* FIX: allow text truncation */
+}
+
+.sidebar-brand-name {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text-inverse);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-brand-sub {
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.4);
+  margin-top: 1px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;   /* FIX: no horizontal scroll in sidebar */
+  padding: var(--sp-3) 0;
+}
+.sidebar-nav::-webkit-scrollbar { width: 0; }
+
+.sidebar-section-label {
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+  color: rgba(255, 255, 255, 0.25);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: var(--sp-3) var(--sp-5) var(--sp-1);
+  margin-top: var(--sp-2);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 9px var(--sp-4);
+  margin: 1px var(--sp-2);
+  border-radius: var(--r-md);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  color: rgba(255, 255, 255, 0.55);
+  transition: background var(--t-fast), color var(--t-fast);
+  cursor: pointer;
+  text-decoration: none;
+  position: relative;
+  white-space: nowrap;
+  overflow: hidden;     /* FIX: clip long labels */
+}
+
+.nav-item:hover {
+  background: var(--sidebar-hover);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.nav-item.active {
+  background: var(--sidebar-active);
+  color: #fff;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 20px;
+  background: var(--primary);
+  border-radius: 0 var(--r-full) var(--r-full) 0;
+}
+
+.nav-item-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.nav-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-item-badge {
+  background: var(--danger);
+  color: #fff;
+  font-size: 10px;
+  font-weight: var(--fw-bold);
+  padding: 1px 6px;
+  border-radius: var(--r-full);
+  min-width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sidebar-footer {
+  padding: var(--sp-4) var(--sp-5);
+  border-top: 1px solid var(--sidebar-border);
+  flex-shrink: 0;
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.sidebar-avatar {
+  width: 34px;
+  height: 34px;
+  background: var(--grad-primary);
+  border-radius: var(--r-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.sidebar-user-info {
+  flex: 1;
+  min-width: 0;         /* FIX: allow truncation */
+}
+
+.sidebar-user-name {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-user-role {
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.35);
+  margin-top: 1px;
+}
+
+.sidebar-logout {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 16px;
+  padding: var(--sp-1);
+  border-radius: var(--r-sm);
+  transition: color var(--t-fast), background var(--t-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sidebar-logout:hover { color: var(--danger); background: rgba(220, 38, 38, 0.1); }
+
+/* ── Main Content Area ────────────────────────────────────────
+   FIX: flex:1 + min-width:0 is the critical pair that prevents
+   the sidebar from pushing content off-screen
+   ──────────────────────────────────────────────────────────── */
+.main-content {
+  flex: 1;              /* FIX: take all remaining width */
+  min-width: 0;         /* FIX: allow shrinking below content size */
+  width: 0;             /* FIX: combined with flex:1 forces correct calc */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Topbar ───────────────────────────────────────────────────
+   FIX: width:100% so it spans the full main-content area
+   ──────────────────────────────────────────────────────────── */
+.topbar {
+  width: 100%;          /* FIX: full width of main-content */
+  height: var(--navbar-h);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--sp-6);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  box-shadow: var(--shadow-xs);
+}
+
+.topbar-left  { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; flex: 1; }
+.topbar-right { display: flex; align-items: center; gap: var(--sp-3); flex-shrink: 0; }
+
+.topbar-title {
+  font-size: var(--text-lg);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.topbar-sub {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+/* ── Page Content ─────────────────────────────────────────────
+   FIX: width:100% + no max-width so every page fills the area
+   ──────────────────────────────────────────────────────────── */
+.page-content {
+  flex: 1;
+  width: 100%;          /* FIX: always full width */
+  max-width: none;      /* FIX: remove any inherited max-width */
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--sp-6);
+  box-sizing: border-box;
+}
+
+/* ── Page Header ──────────────────────────────────────────────
+   FIX: width:100% so header spans full content area
+   ──────────────────────────────────────────────────────────── */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+  flex-wrap: wrap;
+  width: 100%;          /* FIX: full width */
+}
+
+.page-header-left { flex: 1; min-width: 0; }
+
+.page-title {
+  font-size: var(--text-xl);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.page-subtitle {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+/* ── Page Section ─────────────────────────────────────────────
+   Generic full-width section wrapper used by all pages
+   ──────────────────────────────────────────────────────────── */
+.page-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+/* ── Login Layout ─────────────────────────────────────────── */
+.login-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 50%, #EDE9FE 100%);
+  padding: var(--sp-4);
+}
+
+.login-card {
+  background: var(--bg-card);
+  border-radius: var(--r-2xl);
+  padding: var(--sp-10) var(--sp-8);
+  width: 100%;
+  max-width: 420px;     /* Login card intentionally narrow — it's a form */
+  box-shadow: var(--shadow-xl);
+  animation: scaleIn var(--t-slow) both;
+}
+
+.login-logo {
+  width: 56px;
+  height: 56px;
+  background: var(--grad-primary);
+  border-radius: var(--r-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  margin: 0 auto var(--sp-5);
+  box-shadow: var(--shadow-primary);
+}
+
+.login-title {
+  font-size: var(--text-2xl);
+  font-weight: var(--fw-extrabold);
+  color: var(--text);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.login-sub {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-align: center;
+  margin-top: var(--sp-2);
+  margin-bottom: var(--sp-8);
+}

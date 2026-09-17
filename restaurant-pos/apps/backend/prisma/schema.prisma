@@ -1,0 +1,917 @@
+// Prisma Schema - Enterprise Restaurant POS
+// Database: MySQL
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── ENUMS ───────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  SUPER_ADMIN
+  OWNER
+  MANAGER
+  CASHIER
+  WAITER
+  KITCHEN_STAFF
+  ACCOUNTANT
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+  DELIVERY
+  ONLINE
+  QR
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  SERVED
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  UPI
+  WALLET
+  SPLIT
+}
+
+enum UpiPaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  PARTIAL
+  REFUNDED
+  VOID
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+  CLEANING
+}
+
+enum KOTStatus {
+  PENDING
+  PREPARING
+  READY
+  DELIVERED
+}
+
+enum StockMovementType {
+  IN
+  OUT
+  WASTAGE
+  ADJUSTMENT
+  RETURN
+}
+
+enum NotificationType {
+  EMAIL
+  SMS
+  WHATSAPP
+  PUSH
+}
+
+enum MembershipTier {
+  BRONZE
+  SILVER
+  GOLD
+  PLATINUM
+}
+
+// ─── BRANCH & RESTAURANT ─────────────────────────────────────────────────────
+
+model Restaurant {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(200)
+  email       String   @unique @db.VarChar(200)
+  phone       String   @db.VarChar(20)
+  address     String   @db.Text
+  logo        String?  @db.VarChar(500)
+  gstNumber   String?  @db.VarChar(50)
+  fssaiNumber String?  @db.VarChar(50)
+  currency    String   @default("INR") @db.VarChar(10)
+  timezone    String   @default("Asia/Kolkata") @db.VarChar(50)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  branches Branch[]
+  settings Settings?
+
+  @@map("restaurants")
+}
+
+model Branch {
+  id           String   @id @default(cuid())
+  restaurantId String
+  name         String   @db.VarChar(200)
+  address      String   @db.Text
+  phone        String   @db.VarChar(20)
+  email        String?  @db.VarChar(200)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id])
+  floors        Floor[]
+  users         User[]
+  orders        Order[]
+  expenses      Expense[]
+  employees     Employee[]
+  purchaseItems PurchaseRegisterItem[]
+
+  @@index([restaurantId])
+  @@map("branches")
+}
+
+// ─── USERS & AUTH ─────────────────────────────────────────────────────────────
+
+model User {
+  id           String    @id @default(cuid())
+  branchId     String?
+  name         String    @db.VarChar(200)
+  email        String    @unique @db.VarChar(200)
+  phone        String?   @db.VarChar(20)
+  passwordHash String    @db.VarChar(255)
+  role         UserRole
+  avatar       String?   @db.VarChar(500)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  branch        Branch?        @relation(fields: [branchId], references: [id])
+  refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
+  orders        Order[]
+  employee      Employee?
+
+  @@index([branchId])
+  @@index([email])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique @db.VarChar(500)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  action     String   @db.VarChar(100)
+  entity     String   @db.VarChar(100)
+  entityId   String?  @db.VarChar(100)
+  oldValues  Json?
+  newValues  Json?
+  ipAddress  String?  @db.VarChar(50)
+  userAgent  String?  @db.VarChar(500)
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
+
+// ─── FLOOR & TABLE ────────────────────────────────────────────────────────────
+
+model Floor {
+  id        String   @id @default(cuid())
+  branchId  String
+  name      String   @db.VarChar(100)
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  branch Branch  @relation(fields: [branchId], references: [id])
+  tables Table[]
+
+  @@index([branchId])
+  @@map("floors")
+}
+
+model Table {
+  id          String      @id @default(cuid())
+  floorId     String
+  number      String      @db.VarChar(20)
+  capacity    Int
+  status      TableStatus @default(AVAILABLE)
+  qrCode      String?     @db.VarChar(500)
+  posX        Float?
+  posY        Float?
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  floor        Floor         @relation(fields: [floorId], references: [id])
+  orders       Order[]
+  reservations Reservation[]
+
+  @@index([floorId])
+  @@map("tables")
+}
+
+model Reservation {
+  id           String   @id @default(cuid())
+  tableId      String
+  customerId   String?
+  guestName    String   @db.VarChar(200)
+  guestPhone   String   @db.VarChar(20)
+  guestCount   Int
+  reservedAt   DateTime
+  notes        String?  @db.Text
+  isConfirmed  Boolean  @default(false)
+  isCancelled  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  table    Table     @relation(fields: [tableId], references: [id])
+  customer Customer? @relation(fields: [customerId], references: [id])
+
+  @@index([tableId])
+  @@index([reservedAt])
+  @@map("reservations")
+}
+
+// ─── MENU ─────────────────────────────────────────────────────────────────────
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(100)
+  description String?  @db.Text
+  image       String?  @db.VarChar(500)
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subCategories SubCategory[]
+  menuItems     MenuItem[]
+
+  @@map("categories")
+}
+
+model SubCategory {
+  id         String   @id @default(cuid())
+  categoryId String
+  name       String   @db.VarChar(100)
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  category  Category   @relation(fields: [categoryId], references: [id])
+  menuItems MenuItem[]
+
+  @@index([categoryId])
+  @@map("sub_categories")
+}
+
+model MenuItem {
+  id            String   @id @default(cuid())
+  categoryId    String
+  subCategoryId String?
+  name          String   @db.VarChar(200)
+  description   String?  @db.Text
+  image         String?  @db.VarChar(500)
+  basePrice     Decimal  @db.Decimal(10, 2)
+  taxRate       Decimal  @default(0) @db.Decimal(5, 2)
+  isVeg         Boolean  @default(true)
+  isAvailable   Boolean  @default(true)
+  isCombo       Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  category      Category      @relation(fields: [categoryId], references: [id])
+  subCategory   SubCategory?  @relation(fields: [subCategoryId], references: [id])
+  variants      ItemVariant[]
+  addons        ItemAddon[]
+  happyHours    HappyHour[]
+  orderItems    OrderItem[]
+  recipeItems   RecipeItem[]
+
+  @@index([categoryId])
+  @@index([subCategoryId])
+  @@map("menu_items")
+}
+
+model ItemVariant {
+  id         String   @id @default(cuid())
+  menuItemId String
+  name       String   @db.VarChar(100)
+  price      Decimal  @db.Decimal(10, 2)
+  isDefault  Boolean  @default(false)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  menuItem   MenuItem    @relation(fields: [menuItemId], references: [id])
+  orderItems OrderItem[]
+
+  @@index([menuItemId])
+  @@map("item_variants")
+}
+
+model ItemAddon {
+  id         String   @id @default(cuid())
+  menuItemId String
+  name       String   @db.VarChar(100)
+  price      Decimal  @db.Decimal(10, 2)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  menuItem         MenuItem         @relation(fields: [menuItemId], references: [id])
+  orderItemAddons  OrderItemAddon[]
+
+  @@index([menuItemId])
+  @@map("item_addons")
+}
+
+model HappyHour {
+  id         String   @id @default(cuid())
+  menuItemId String
+  startTime  String   @db.VarChar(5)
+  endTime    String   @db.VarChar(5)
+  discount   Decimal  @db.Decimal(5, 2)
+  daysOfWeek String   @db.VarChar(20)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@index([menuItemId])
+  @@map("happy_hours")
+}
+
+// ─── ORDERS ───────────────────────────────────────────────────────────────────
+
+model Order {
+  id             String        @id @default(cuid())
+  branchId       String
+  tableId        String?
+  customerId     String?
+  userId         String
+  orderNumber    String        @unique @db.VarChar(50)
+  type           OrderType
+  status         OrderStatus   @default(PENDING)
+  guestCount     Int           @default(1)
+  notes          String?       @db.Text
+  subtotal       Decimal       @db.Decimal(10, 2)
+  taxAmount      Decimal       @default(0) @db.Decimal(10, 2)
+  discountAmount Decimal       @default(0) @db.Decimal(10, 2)
+  serviceCharge  Decimal       @default(0) @db.Decimal(10, 2)
+  roundOff       Decimal       @default(0) @db.Decimal(10, 2)
+  totalAmount    Decimal       @db.Decimal(10, 2)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  branch     Branch      @relation(fields: [branchId], references: [id])
+  table      Table?      @relation(fields: [tableId], references: [id])
+  customer   Customer?   @relation(fields: [customerId], references: [id])
+  user       User        @relation(fields: [userId], references: [id])
+  items      OrderItem[]
+  kots       KOT[]
+  bill       Bill?
+  coupon     OrderCoupon?
+
+  @@index([branchId])
+  @@index([tableId])
+  @@index([customerId])
+  @@index([orderNumber])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String   @id @default(cuid())
+  orderId    String
+  menuItemId String
+  variantId  String?
+  quantity   Int
+  unitPrice  Decimal  @db.Decimal(10, 2)
+  taxRate    Decimal  @default(0) @db.Decimal(5, 2)
+  taxAmount  Decimal  @default(0) @db.Decimal(10, 2)
+  discount   Decimal  @default(0) @db.Decimal(10, 2)
+  totalPrice Decimal  @db.Decimal(10, 2)
+  notes      String?  @db.VarChar(500)
+  kotStatus  KOTStatus @default(PENDING)
+  createdAt  DateTime @default(now())
+
+  order    Order            @relation(fields: [orderId], references: [id])
+  menuItem MenuItem         @relation(fields: [menuItemId], references: [id])
+  variant  ItemVariant?     @relation(fields: [variantId], references: [id])
+  addons   OrderItemAddon[]
+
+  @@index([orderId])
+  @@index([menuItemId])
+  @@map("order_items")
+}
+
+model OrderItemAddon {
+  id          String  @id @default(cuid())
+  orderItemId String
+  addonId     String
+  quantity    Int     @default(1)
+  price       Decimal @db.Decimal(10, 2)
+
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id])
+  addon     ItemAddon @relation(fields: [addonId], references: [id])
+
+  @@index([orderItemId])
+  @@map("order_item_addons")
+}
+
+model KOT {
+  id        String    @id @default(cuid())
+  orderId   String
+  kotNumber String    @unique @db.VarChar(50)
+  status    KOTStatus @default(PENDING)
+  printedAt DateTime?
+  readyAt   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@map("kots")
+}
+
+model OrderCoupon {
+  id             String  @id @default(cuid())
+  orderId        String  @unique
+  couponId       String
+  discountAmount Decimal @db.Decimal(10, 2)
+
+  order  Order  @relation(fields: [orderId], references: [id])
+  coupon Coupon @relation(fields: [couponId], references: [id])
+
+  @@map("order_coupons")
+}
+
+// ─── BILLING ──────────────────────────────────────────────────────────────────
+
+model Bill {
+  id            String        @id @default(cuid())
+  orderId       String        @unique
+  billNumber    String        @unique @db.VarChar(50)
+  subtotal      Decimal       @db.Decimal(10, 2)
+  cgst          Decimal       @default(0) @db.Decimal(10, 2)
+  sgst          Decimal       @default(0) @db.Decimal(10, 2)
+  igst          Decimal       @default(0) @db.Decimal(10, 2)
+  serviceCharge Decimal       @default(0) @db.Decimal(10, 2)
+  discount      Decimal       @default(0) @db.Decimal(10, 2)
+  roundOff      Decimal       @default(0) @db.Decimal(10, 2)
+  totalAmount   Decimal       @db.Decimal(10, 2)
+  paidAmount    Decimal       @default(0) @db.Decimal(10, 2)
+  changeAmount  Decimal       @default(0) @db.Decimal(10, 2)
+  status        PaymentStatus @default(PENDING)
+  printCount    Int           @default(0)
+  isVoid        Boolean       @default(false)
+  voidReason    String?       @db.VarChar(500)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  order      Order       @relation(fields: [orderId], references: [id])
+  payments   Payment[]
+  refunds    Refund[]
+  upiPayment UpiPayment?
+
+  @@index([billNumber])
+  @@index([createdAt])
+  @@map("bills")
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  billId    String
+  method    PaymentMethod
+  amount    Decimal       @db.Decimal(10, 2)
+  reference String?       @db.VarChar(200)
+  createdAt DateTime      @default(now())
+
+  bill Bill @relation(fields: [billId], references: [id])
+
+  @@index([billId])
+  @@map("payments")
+}
+
+model Refund {
+  id        String   @id @default(cuid())
+  billId    String
+  amount    Decimal  @db.Decimal(10, 2)
+  reason    String   @db.VarChar(500)
+  createdAt DateTime @default(now())
+
+  bill Bill @relation(fields: [billId], references: [id])
+
+  @@index([billId])
+  @@map("refunds")
+}
+
+// ─── UPI PAYMENTS ─────────────────────────────────────────────────────────────
+
+model UpiPayment {
+  id                String           @id @default(cuid())
+  billId            String           @unique
+  orderId           String           @db.VarChar(100)
+  amount            Decimal          @db.Decimal(10, 2)
+  upiId             String           @db.VarChar(100)
+  merchantName      String           @db.VarChar(200)
+  transactionRef    String           @unique @db.VarChar(100)
+  qrData            String           @db.Text
+  qrImageBase64     String           @db.LongText
+  status            UpiPaymentStatus @default(PENDING)
+  providerTxnId     String?          @db.VarChar(200)
+  paidAt            DateTime?
+  expiresAt         DateTime
+  webhookVerified   Boolean          @default(false)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  bill     Bill         @relation(fields: [billId], references: [id])
+  logs     PaymentLog[]
+  webhooks PaymentWebhook[]
+
+  @@index([billId])
+  @@index([transactionRef])
+  @@index([status])
+  @@map("upi_payments")
+}
+
+model PaymentLog {
+  id           String   @id @default(cuid())
+  upiPaymentId String
+  event        String   @db.VarChar(100)
+  details      Json?
+  createdAt    DateTime @default(now())
+
+  upiPayment UpiPayment @relation(fields: [upiPaymentId], references: [id])
+
+  @@index([upiPaymentId])
+  @@map("payment_logs")
+}
+
+model PaymentWebhook {
+  id           String   @id @default(cuid())
+  upiPaymentId String?
+  provider     String   @db.VarChar(50)
+  payload      Json
+  signature    String?  @db.VarChar(500)
+  isVerified   Boolean  @default(false)
+  isProcessed  Boolean  @default(false)
+  processedAt  DateTime?
+  createdAt    DateTime @default(now())
+
+  upiPayment UpiPayment? @relation(fields: [upiPaymentId], references: [id])
+
+  @@index([upiPaymentId])
+  @@map("payment_webhooks")
+}
+
+model Coupon {
+  id              String   @id @default(cuid())
+  code            String   @unique @db.VarChar(50)
+  description     String?  @db.VarChar(500)
+  discountType    String   @db.VarChar(20)
+  discountValue   Decimal  @db.Decimal(10, 2)
+  minOrderAmount  Decimal? @db.Decimal(10, 2)
+  maxDiscount     Decimal? @db.Decimal(10, 2)
+  usageLimit      Int?
+  usedCount       Int      @default(0)
+  validFrom       DateTime
+  validUntil      DateTime
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  orderCoupons OrderCoupon[]
+
+  @@map("coupons")
+}
+
+// ─── INVENTORY ────────────────────────────────────────────────────────────────
+
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String   @db.VarChar(200)
+  email     String?  @db.VarChar(200)
+  phone     String   @db.VarChar(20)
+  address   String?  @db.Text
+  gstNumber String?  @db.VarChar(50)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchaseOrders PurchaseOrder[]
+  rawMaterials   RawMaterial[]
+
+  @@map("suppliers")
+}
+
+model RawMaterial {
+  id           String   @id @default(cuid())
+  supplierId   String?
+  name         String   @db.VarChar(200)
+  unit         String   @db.VarChar(50)
+  currentStock Decimal  @default(0) @db.Decimal(10, 3)
+  minStock     Decimal  @default(0) @db.Decimal(10, 3)
+  costPerUnit  Decimal  @db.Decimal(10, 2)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  supplier       Supplier?       @relation(fields: [supplierId], references: [id])
+  stockMovements StockMovement[]
+  recipeItems    RecipeItem[]
+  purchaseItems  PurchaseItem[]
+
+  @@index([supplierId])
+  @@map("raw_materials")
+}
+
+model RecipeItem {
+  id            String  @id @default(cuid())
+  menuItemId    String
+  rawMaterialId String
+  quantity      Decimal @db.Decimal(10, 3)
+
+  menuItem    MenuItem    @relation(fields: [menuItemId], references: [id])
+  rawMaterial RawMaterial @relation(fields: [rawMaterialId], references: [id])
+
+  @@unique([menuItemId, rawMaterialId])
+  @@map("recipe_items")
+}
+
+model PurchaseOrder {
+  id          String   @id @default(cuid())
+  supplierId  String
+  poNumber    String   @unique @db.VarChar(50)
+  totalAmount Decimal  @db.Decimal(10, 2)
+  status      String   @default("PENDING") @db.VarChar(20)
+  notes       String?  @db.Text
+  orderedAt   DateTime @default(now())
+  receivedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  supplier Supplier       @relation(fields: [supplierId], references: [id])
+  items    PurchaseItem[]
+
+  @@index([supplierId])
+  @@map("purchase_orders")
+}
+
+model PurchaseItem {
+  id              String  @id @default(cuid())
+  purchaseOrderId String
+  rawMaterialId   String
+  quantity        Decimal @db.Decimal(10, 3)
+  unitCost        Decimal @db.Decimal(10, 2)
+  totalCost       Decimal @db.Decimal(10, 2)
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  rawMaterial   RawMaterial   @relation(fields: [rawMaterialId], references: [id])
+
+  @@index([purchaseOrderId])
+  @@map("purchase_items")
+}
+
+model StockMovement {
+  id            String            @id @default(cuid())
+  rawMaterialId String
+  type          StockMovementType
+  quantity      Decimal           @db.Decimal(10, 3)
+  balanceAfter  Decimal           @db.Decimal(10, 3)
+  reference     String?           @db.VarChar(200)
+  notes         String?           @db.VarChar(500)
+  createdAt     DateTime          @default(now())
+
+  rawMaterial RawMaterial @relation(fields: [rawMaterialId], references: [id])
+
+  @@index([rawMaterialId])
+  @@index([createdAt])
+  @@map("stock_movements")
+}
+
+// ─── CUSTOMERS ────────────────────────────────────────────────────────────────
+
+model Customer {
+  id             String         @id @default(cuid())
+  name           String         @db.VarChar(200)
+  email          String?        @unique @db.VarChar(200)
+  phone          String         @unique @db.VarChar(20)
+  address        String?        @db.Text
+  loyaltyPoints  Int            @default(0)
+  membershipTier MembershipTier @default(BRONZE)
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  orders       Order[]
+  reservations Reservation[]
+  feedbacks    Feedback[]
+
+  @@index([phone])
+  @@map("customers")
+}
+
+model Feedback {
+  id         String   @id @default(cuid())
+  customerId String
+  orderId    String?  @db.VarChar(100)
+  rating     Int
+  comment    String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@index([customerId])
+  @@map("feedbacks")
+}
+
+// ─── EMPLOYEES ────────────────────────────────────────────────────────────────
+
+model Employee {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  branchId     String
+  employeeCode String   @unique @db.VarChar(50)
+  designation  String   @db.VarChar(100)
+  department   String   @db.VarChar(100)
+  salary       Decimal  @db.Decimal(10, 2)
+  joinedAt     DateTime
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id])
+  branch      Branch       @relation(fields: [branchId], references: [id])
+  attendances Attendance[]
+  shifts      Shift[]
+
+  @@index([branchId])
+  @@map("employees")
+}
+
+model Attendance {
+  id         String    @id @default(cuid())
+  employeeId String
+  date       DateTime  @db.Date
+  checkIn    DateTime?
+  checkOut   DateTime?
+  status     String    @default("PRESENT") @db.VarChar(20)
+  notes      String?   @db.VarChar(500)
+  createdAt  DateTime  @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@unique([employeeId, date])
+  @@index([employeeId])
+  @@map("attendances")
+}
+
+model Shift {
+  id         String   @id @default(cuid())
+  employeeId String
+  startTime  DateTime
+  endTime    DateTime?
+  createdAt  DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@index([employeeId])
+  @@map("shifts")
+}
+
+// ─── EXPENSES ─────────────────────────────────────────────────────────────────
+
+model ExpenseCategory {
+  id        String    @id @default(cuid())
+  name      String    @db.VarChar(100)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+
+  expenses Expense[]
+
+  @@map("expense_categories")
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  branchId    String
+  categoryId  String
+  amount      Decimal  @db.Decimal(10, 2)
+  description String   @db.VarChar(500)
+  receipt     String?  @db.VarChar(500)
+  expenseDate DateTime @db.Date
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  branch   Branch          @relation(fields: [branchId], references: [id])
+  category ExpenseCategory @relation(fields: [categoryId], references: [id])
+
+  @@index([branchId])
+  @@index([expenseDate])
+  @@map("expenses")
+}
+
+model PurchaseRegisterItem {
+  id             String        @id @default(cuid())
+  branchId       String
+  productName    String        @db.VarChar(200)
+  category       String        @db.VarChar(100)
+  supplierName   String        @db.VarChar(200)
+  purchaseDate   DateTime      @db.Date
+  quantity       Decimal       @db.Decimal(10, 3)
+  unit           String        @db.VarChar(50)
+  pricePerUnit   Decimal       @db.Decimal(10, 2)
+  totalAmount    Decimal       @db.Decimal(10, 2)
+  paymentMethod  PaymentMethod @default(CASH)
+  notes          String?       @db.Text
+  productImage   String?       @db.VarChar(500)
+  billImage      String?       @db.VarChar(500)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  branch Branch @relation(fields: [branchId], references: [id])
+
+  @@index([branchId])
+  @@index([purchaseDate])
+  @@index([category])
+  @@index([supplierName])
+  @@map("purchase_register_items")
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────────────────────────
+
+model Settings {
+  id              String  @id @default(cuid())
+  restaurantId    String  @unique
+  taxType         String  @default("GST") @db.VarChar(20)
+  cgstRate        Decimal @default(9) @db.Decimal(5, 2)
+  sgstRate        Decimal @default(9) @db.Decimal(5, 2)
+  serviceCharge   Decimal @default(0) @db.Decimal(5, 2)
+  currency        String  @default("INR") @db.VarChar(10)
+  currencySymbol  String  @default("₹") @db.VarChar(5)
+  theme           String  @default("light") @db.VarChar(20)
+  printerType     String? @db.VarChar(50)
+  printerIp       String? @db.VarChar(50)
+  printerPort     Int?
+  receiptFooter   String? @db.Text
+  loyaltyRate     Decimal @default(1) @db.Decimal(5, 2)
+  updatedAt       DateTime @updatedAt
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+
+  @@map("settings")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  type      NotificationType
+  recipient String           @db.VarChar(200)
+  subject   String?          @db.VarChar(500)
+  body      String           @db.Text
+  isSent    Boolean          @default(false)
+  sentAt    DateTime?
+  error     String?          @db.Text
+  createdAt DateTime         @default(now())
+
+  @@index([isSent])
+  @@map("notifications")
+}

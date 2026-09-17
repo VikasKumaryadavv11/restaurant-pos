@@ -1,0 +1,44 @@
+/* ── Inventory Tabs ────────────────────────────────────── */
+.inv-low-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  background: var(--danger-light);
+  border: 1px solid #FECACA;
+  color: var(--danger);
+  padding: 4px 12px;
+  border-radius: var(--r-full);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+}
+
+/* ── Stock Indicator ───────────────────────────────────── */
+.stock-ok  { color: var(--success); font-weight: var(--fw-bold); }
+.stock-low { color: var(--danger);  font-weight: var(--fw-bold); }
+
+.stock-badge-ok  { background: var(--success-light); color: var(--success); }
+.stock-badge-low { background: var(--danger-light);  color: var(--danger); }
+
+/* ── Stock Bar ─────────────────────────────────────────── */
+.stock-bar-wrap { display: flex; align-items: center; gap: var(--sp-2); }
+.stock-bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: var(--r-full);
+  overflow: hidden;
+}
+.stock-bar-fill {
+  height: 100%;
+  border-radius: var(--r-full);
+  transition: width .4s ease;
+}
+.stock-bar-fill.ok  { background: var(--grad-success); }
+.stock-bar-fill.low { background: var(--grad-danger); }
+.stock-bar-val { font-size: var(--text-xs); font-weight: var(--fw-semibold); min-width: 40px; text-align: right; }
+
+/* ── PO Status ─────────────────────────────────────────── */
+.po-status-PENDING   { background: #FFFBEB; color: #D97706; }
+.po-status-ORDERED   { background: var(--primary-light); color: var(--primary); }
+.po-status-RECEIVED  { background: var(--success-light); color: var(--success); }
+.po-status-CANCELLED { background: var(--danger-light);  color: var(--danger); }

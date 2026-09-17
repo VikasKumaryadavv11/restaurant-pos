@@ -1,0 +1,172 @@
+.quick-grocery-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.quick-grocery-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+}
+
+.quick-grocery-hero h1 {
+  margin: 6px 0 8px;
+  font-size: 2rem;
+}
+
+.quick-grocery-subcopy {
+  color: var(--text-muted, #64748b);
+  max-width: 700px;
+}
+
+.quick-grocery-total {
+  min-width: 180px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quick-grocery-total span {
+  color: var(--text-muted, #64748b);
+  font-size: 12px;
+}
+
+.quick-grocery-total strong {
+  font-size: 1.6rem;
+}
+
+.quick-grocery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.quick-grocery-card {
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.quick-grocery-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.16);
+}
+
+.quick-grocery-image-wrap {
+  overflow: hidden;
+  height: 220px;
+}
+
+.quick-grocery-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.quick-grocery-card:hover .quick-grocery-image {
+  transform: scale(1.06);
+}
+
+.quick-grocery-card-body {
+  padding: 14px 16px 18px;
+}
+
+.quick-grocery-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-strong, #0f172a);
+}
+
+.quick-grocery-card-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted, #64748b);
+}
+
+.quick-grocery-card-price {
+  margin-top: 8px;
+  color: var(--brand-strong, #4f46e5);
+  font-weight: 700;
+}
+
+.quick-grocery-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.quick-grocery-modal {
+  width: min(850px, 100%);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 18px;
+}
+
+.quick-grocery-modal-image-wrap {
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.quick-grocery-modal-image {
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  object-fit: cover;
+}
+
+.quick-grocery-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quick-grocery-modal-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.quick-grocery-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quick-grocery-field label {
+  font-size: 12px;
+  color: var(--text-muted, #64748b);
+  font-weight: 700;
+}
+
+.total-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: var(--brand-strong, #4f46e5);
+}
+
+@media (max-width: 720px) {
+  .quick-grocery-hero,
+  .quick-grocery-modal {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .quick-grocery-modal {
+    display: grid;
+  }
+}

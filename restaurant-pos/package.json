@@ -1,0 +1,31 @@
+{
+  "name": "restaurant-pos",
+  "version": "1.0.0",
+  "description": "Enterprise Restaurant Billing & POS Management System",
+  "private": true,
+  "workspaces": [
+    "apps/backend",
+    "apps/frontend",
+    "apps/kitchen-display",
+    "packages/shared",
+    "packages/types",
+    "packages/ui-kit"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=@restaurant-pos/backend",
+    "dev:frontend": "npm run dev --workspace=@restaurant-pos/frontend",
+    "dev": "npm run dev:backend & npm run dev:frontend",
+    "build:backend": "npm run build --workspace=@restaurant-pos/backend",
+    "build:frontend": "npm run build --workspace=@restaurant-pos/frontend",
+    "build": "npm run build --workspaces",
+    "db:migrate": "npm run db:migrate --workspace=@restaurant-pos/backend",
+    "db:generate": "npm run db:generate --workspace=@restaurant-pos/backend",
+    "db:seed": "npm run db:seed --workspace=@restaurant-pos/backend",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

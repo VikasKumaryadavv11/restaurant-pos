@@ -1,0 +1,36 @@
+import { Router } from 'express';
+import authRoutes from './modules/auth/auth.routes';
+import userRoutes from './modules/users/users.routes';
+import menuRoutes from './modules/menu/menu.routes';
+import orderRoutes from './modules/orders/orders.routes';
+import billingRoutes from './modules/billing/billing.routes';
+import inventoryRoutes from './modules/inventory/inventory.routes';
+import customerRoutes from './modules/customers/customers.routes';
+import kitchenRoutes from './modules/kitchen/kitchen.routes';
+import tableRoutes from './modules/tables/tables.routes';
+import branchRoutes from './modules/branches/branches.routes';
+import reportRoutes from './modules/reports/reports.routes';
+import employeeRoutes from './modules/employees/employees.routes';
+import expenseRoutes from './modules/expenses/expenses.routes';
+import purchaseRoutes from './modules/purchases/purchases.routes';
+import settingsRoutes from './modules/settings/settings.routes';
+import paymentRoutes from './modules/payments/payments.routes';
+
+export const router = Router();
+
+router.use('/auth', authRoutes);
+router.use('/users', userRoutes);
+router.use('/branches', branchRoutes);
+router.use('/tables', tableRoutes);
+router.use('/menu', menuRoutes);
+router.use('/orders', orderRoutes);
+router.use('/billing', billingRoutes);
+router.use('/kitchen', kitchenRoutes);
+router.use('/inventory', inventoryRoutes);
+router.use('/customers', customerRoutes);
+router.use('/employees', employeeRoutes);
+router.use('/expenses', expenseRoutes);
+router.use('/purchases', purchaseRoutes);
+router.use('/reports', reportRoutes);
+router.use('/settings', settingsRoutes);
+router.use('/payments', paymentRoutes);
