@@ -34,9 +34,9 @@ const app = express();
 const httpServer = http.createServer(app);
 
 // ── Socket.IO ──────────────────────────────────────────────────────────────
-const allowedOrigins = env.NODE_ENV === 'production'
-  ? ['http://localhost:5000', 'http://127.0.0.1:5000', `http://localhost:${env.PORT}`]
-  : [env.FRONTEND_URL, 'http://localhost:5173'];
+const allowedOrigins = [env.FRONTEND_URL, ...env.CORS_ORIGINS.split(',')]
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 const io = new Server(httpServer, {
   cors: { origin: allowedOrigins, credentials: true },

@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import type { ReceiptData } from '../../types/receipt';
+import { assetUrl } from '../../services/api';
 
 interface ReceiptProps {
   data: ReceiptData;
@@ -21,7 +22,7 @@ const Receipt = forwardRef<HTMLDivElement, ReceiptProps>(({ data, mode = 'therma
       <div className="receipt-header">
         {data.restaurantLogo && (
           <img
-            src={data.restaurantLogo.startsWith('http') ? data.restaurantLogo : `http://localhost:5000${data.restaurantLogo}`}
+            src={assetUrl(data.restaurantLogo)}
             alt="logo"
             className="receipt-logo"
             onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}

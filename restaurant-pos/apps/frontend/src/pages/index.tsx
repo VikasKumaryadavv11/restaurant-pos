@@ -6,6 +6,7 @@ export { default as TablesPage }    from './tables/TablesPage';
 export { default as CustomersPage } from './customers/CustomersPage';
 export { default as InventoryPage } from './inventory/InventoryPage';
 export { default as PurchaseRegisterPage } from './purchase-register/PurchaseRegisterPage';
+export { default as QuickGroceryPurchasePage } from './quick-grocery-purchase/QuickGroceryPurchasePage';
 export { default as EmployeesPage } from './employees/EmployeesPage';
 export { default as ReportsPage }   from './reports/ReportsPage';
 export { default as SettingsPage }  from './settings/SettingsPage';

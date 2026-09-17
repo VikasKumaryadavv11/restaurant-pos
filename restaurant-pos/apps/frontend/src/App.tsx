@@ -3,7 +3,7 @@ import AppLayout from './components/layout/AppLayout';
 import DashboardPage from './pages/dashboard/DashboardPage';
 import {
   POSPage, OrdersPage, KitchenPage, MenuPage, TablesPage,
-  CustomersPage, InventoryPage, PurchaseRegisterPage, EmployeesPage, ReportsPage, SettingsPage,
+  CustomersPage, InventoryPage, PurchaseRegisterPage, QuickGroceryPurchasePage, EmployeesPage, ReportsPage, SettingsPage,
 } from './pages/index';
 
 export default function App() {
@@ -26,6 +26,7 @@ export default function App() {
         <Route path="customers"  element={<CustomersPage />} />
         <Route path="inventory"  element={<InventoryPage />} />
         <Route path="purchase-register" element={<PurchaseRegisterPage />} />
+        <Route path="quick-grocery-purchase" element={<QuickGroceryPurchasePage />} />
         <Route path="employees"  element={<EmployeesPage />} />
         <Route path="reports"    element={<ReportsPage />} />
         <Route path="settings"   element={<SettingsPage />} />

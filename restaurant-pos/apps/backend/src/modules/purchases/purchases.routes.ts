@@ -10,7 +10,7 @@ const router = Router();
 router.use(authenticate);
 router.use(authorize('SUPER_ADMIN', 'OWNER', 'MANAGER', 'ACCOUNTANT'));
 
-const purchaseRegisterItemModel = (prisma as any).purchaseRegisterItem;
+const purchaseRegisterItemModel = prisma.purchaseRegisterItem;
 
 const uploadDir = path.join(process.cwd(), 'uploads', 'purchases');
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });

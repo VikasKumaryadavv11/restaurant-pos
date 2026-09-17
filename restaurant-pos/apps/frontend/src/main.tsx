@@ -17,6 +17,7 @@ import './styles/orders.css';
 import './styles/customers.css';
 import './styles/inventory.css';
 import './styles/purchase-register.css';
+import './styles/quick-grocery-purchase.css';
 import './styles/employees.css';
 import './styles/kitchen.css';
 import './styles/reports.css';

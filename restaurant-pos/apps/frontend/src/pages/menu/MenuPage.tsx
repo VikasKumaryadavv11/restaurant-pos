@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../../services/api';
+import { api, assetUrl } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
 
@@ -97,7 +97,7 @@ export default function MenuPage() {
   function openAdd() { setForm({ ...EMPTY }); setImageFile(null); setImagePreview(''); setEditing(null); setModal('add'); }
   function openEdit(item: MenuItem) {
     setForm({ name: item.name, description: item.description ?? '', categoryId: item.categoryId, basePrice: String(item.basePrice), taxRate: String(item.taxRate), isVeg: item.isVeg, isAvailable: item.isAvailable });
-    setImageFile(null); setImagePreview(item.image ? `http://localhost:5000${item.image}` : ''); setEditing(item); setModal('edit');
+    setImageFile(null); setImagePreview(item.image ? assetUrl(item.image) : ''); setEditing(item); setModal('edit');
   }
   function closeModal() { setModal(null); setEditing(null); setImageFile(null); setImagePreview(''); }
   function handleImage(e: React.ChangeEvent<HTMLInputElement>) {
@@ -146,7 +146,7 @@ export default function MenuPage() {
             <div key={item.id} className={`menu-card${item.isAvailable ? '' : ' unavailable'}`}>
               <div className="menu-card-img">
                 {item.image
-                  ? <img src={`http://localhost:5000${item.image}`} alt={item.name} />
+                  ? <img src={assetUrl(item.image)} alt={item.name} />
                   : <span>{item.isVeg ? '🥗' : '🍗'}</span>}
                 <div className={`menu-card-veg ${item.isVeg ? 'veg' : 'nonveg'}`}>
                   <div className="menu-card-veg-dot" />

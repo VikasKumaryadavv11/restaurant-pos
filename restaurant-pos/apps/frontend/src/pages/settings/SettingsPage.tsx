@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../../services/api';
+import { api, assetUrl } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
 
@@ -110,7 +110,7 @@ export default function SettingsPage() {
           {/* Logo */}
           <div className="flex items-center gap-4">
             <div className="w-20 h-20 rounded-2xl bg-gray-100 overflow-hidden flex items-center justify-center border-2 border-dashed border-gray-200">
-              {restaurant?.logo ? <img src={`http://localhost:5000${restaurant.logo}`} alt="logo" className="w-full h-full object-cover" /> : <span className="text-3xl">🍽️</span>}
+              {restaurant?.logo ? <img src={assetUrl(restaurant.logo)} alt="logo" className="w-full h-full object-cover" /> : <span className="text-3xl">🍽️</span>}
             </div>
             <div>
               <button onClick={() => logoRef.current?.click()} className="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium">Upload Logo</button>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../../services/api';
+import { api, assetUrl } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
 import PrintModal from '../../components/pos/PrintModal';
@@ -312,7 +312,7 @@ export default function POSPage() {
               >
                 <div className="pos-item-img">
                   {item.image
-                    ? <img src={`http://localhost:5000${item.image}`} alt={item.name} />
+                    ? <img src={assetUrl(item.image)} alt={item.name} />
                     : <span>{item.isVeg ? '🥗' : '🍗'}</span>}
                   {inCart && <div className="pos-item-badge">{inCart.quantity}</div>}
                   <div className={`pos-item-veg ${item.isVeg ? 'veg' : 'nonveg'}`}>
