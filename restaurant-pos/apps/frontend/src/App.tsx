@@ -1,7 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from './components/layout/AppLayout';
-import ProtectedRoute from './components/shared/ProtectedRoute';
-import LoginPage from './pages/auth/LoginPage';
 import DashboardPage from './pages/dashboard/DashboardPage';
 import {
   POSPage, OrdersPage, KitchenPage, MenuPage, TablesPage,
@@ -11,17 +9,12 @@ import {
 export default function App() {
   return (
     <Routes>
-      {/* Public */}
-      <Route path="/login" element={<LoginPage />} />
+      {/* Login is disabled: existing /login links open the dashboard. */}
+      <Route path="/login" element={<Navigate to="/dashboard" replace />} />
 
-      {/* Protected */}
       <Route
         path="/"
-        element={
-          <ProtectedRoute>
-            <AppLayout />
-          </ProtectedRoute>
-        }
+        element={<AppLayout />}
       >
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard"  element={<DashboardPage />} />
