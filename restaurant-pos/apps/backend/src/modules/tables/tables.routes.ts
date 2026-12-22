@@ -25,7 +25,15 @@ router.post('/reservations', async (req, res) => {
 
 // Floors
 router.get('/floors', async (req, res) => {
-  const floors = await prisma.floor.findMany({ where: { branchId: req.query.branchId as string, isActive: true }, include: { tables: true } });
+  const requestedBranchId = typeof req.query.branchId === 'string' && req.query.branchId.trim()
+    ? req.query.branchId.trim()
+    : undefined;
+  const branchId = req.user?.branchId ?? requestedBranchId;
+  const floors = await prisma.floor.findMany({
+    where: { ...(branchId ? { branchId } : {}), isActive: true },
+    include: { tables: true },
+    orderBy: { sortOrder: 'asc' },
+  });
   res.json({ success: true, data: floors });
 });
 
@@ -40,7 +48,19 @@ router.get('/', async (req, res) => {
   const { branchId, status } = req.query;
   const where: any = { floor: { branchId }, isActive: true };
   if (status) where.status = status;
-  const tables = await prisma.table.findMany({ where, include: { floor: true } });
+  const tables = await prisma.table.findMany({
+    where,
+    include: {
+      floor: true,
+      orders: {
+        where: { status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] } },
+        select: { id: true, orderNumber: true, status: true, totalAmount: true, createdAt: true },
+        orderBy: { createdAt: 'desc' },
+        take: 1,
+      },
+    },
+    orderBy: { number: 'asc' },
+  });
   res.json({ success: true, data: tables });
 });
 
@@ -57,13 +77,27 @@ router.put('/:id', authorize('SUPER_ADMIN', 'OWNER', 'MANAGER'), async (req, res
 });
 
 router.delete('/:id', authorize('SUPER_ADMIN', 'OWNER'), async (req, res) => {
+  const activeOrder = await prisma.order.findFirst({ where: { tableId: req.params.id, status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] } }, select: { id: true } });
+  if (activeOrder) {
+    res.status(409).json({ success: false, message: 'Complete or transfer the active order before removing this table' });
+    return;
+  }
   await prisma.table.update({ where: { id: req.params.id }, data: { isActive: false } });
   res.json({ success: true, message: 'Table removed' });
 });
 
 router.patch('/:id/status', async (req, res) => {
   const { status } = z.object({ status: z.enum(['AVAILABLE', 'OCCUPIED', 'RESERVED', 'CLEANING']) }).parse(req.body);
+  if (status === 'AVAILABLE') {
+    const activeOrder = await prisma.order.findFirst({ where: { tableId: req.params.id, status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] } }, select: { id: true } });
+    if (activeOrder) {
+      res.status(409).json({ success: false, message: 'Complete or transfer the active order before marking this table available' });
+      return;
+    }
+  }
   const table = await prisma.table.update({ where: { id: req.params.id }, data: { status } });
+  const { cache } = await import('../../config/redis');
+  await cache.invalidatePattern('reports:*');
   res.json({ success: true, data: table });
 });
 

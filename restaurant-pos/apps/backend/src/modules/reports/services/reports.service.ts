@@ -47,13 +47,17 @@ export const reportsService = {
     const cached = await cache.get(cacheKey);
     if (cached) return cached;
 
-    const [todaySales, weeklySales, monthlySales, todayOrders, pendingOrders, kitchenOrders, topItems, recentOrders, lowStock] = await Promise.all([
+    const [todaySales, weeklySales, monthlySales, todayOrders, pendingOrders, kitchenOrders, activeOrders, availableTables, occupiedTables, totalMenuItems, topItems, recentOrders, lowStock] = await Promise.all([
       prisma.bill.aggregate({ where: { createdAt: { gte: today, lt: tomorrow }, status: 'PAID', order: { branchId } }, _sum: { totalAmount: true }, _count: true }),
       prisma.bill.aggregate({ where: { createdAt: { gte: weekStart, lt: tomorrow }, status: 'PAID', order: { branchId } }, _sum: { totalAmount: true }, _count: true }),
       prisma.bill.aggregate({ where: { createdAt: { gte: monthStart, lt: tomorrow }, status: 'PAID', order: { branchId } }, _sum: { totalAmount: true }, _count: true }),
       prisma.order.count({ where: { branchId, createdAt: { gte: today, lt: tomorrow } } }),
       prisma.order.count({ where: { branchId, status: { in: ['PENDING', 'CONFIRMED'] } } }),
       prisma.order.count({ where: { branchId, status: 'PREPARING' } }),
+      prisma.order.count({ where: { branchId, status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] } } }),
+      prisma.table.count({ where: { floor: { branchId }, isActive: true, status: 'AVAILABLE' } }),
+      prisma.table.count({ where: { floor: { branchId }, isActive: true, status: 'OCCUPIED' } }),
+      prisma.menuItem.count(),
       prisma.orderItem.groupBy({ by: ['menuItemId'], where: { order: { branchId, createdAt: { gte: today, lt: tomorrow } } }, _sum: { quantity: true }, orderBy: { _sum: { quantity: 'desc' } }, take: 5 }),
       prisma.order.findMany({ where: { branchId }, include: { items: { include: { menuItem: { select: { name: true } } } }, table: true }, orderBy: { createdAt: 'desc' }, take: 8 }),
       prisma.rawMaterial.findMany({ where: { isActive: true } }).then((mats) => mats.filter((m) => Number(m.currentStock) <= Number(m.minStock))).catch(() => []),
@@ -87,6 +91,10 @@ export const reportsService = {
       todayOrders,
       pendingOrders,
       kitchenOrders,
+      activeOrders,
+      availableTables,
+      occupiedTables,
+      totalMenuItems,
       topItems: topItemsWithNames,
       recentOrders,
       weeklyChart,
@@ -186,6 +194,24 @@ export const reportsService = {
         return { ...item, name: menuItem?.name, category: menuItem?.category?.name };
       })
     );
+  },
+
+  async getCategorySalesReport(branchId: string, startDate: Date, endDate: Date) {
+    const items = await prisma.orderItem.findMany({
+      where: {
+        order: { branchId, createdAt: { gte: startDate, lte: endDate }, status: { notIn: ['CANCELLED', 'REFUNDED'] } },
+      },
+      select: { quantity: true, totalPrice: true, menuItem: { select: { category: { select: { name: true } } } } },
+    });
+    const grouped = new Map<string, { category: string; quantity: number; revenue: number }>();
+    for (const item of items) {
+      const category = item.menuItem.category.name;
+      const row = grouped.get(category) ?? { category, quantity: 0, revenue: 0 };
+      row.quantity += item.quantity;
+      row.revenue += Number(item.totalPrice);
+      grouped.set(category, row);
+    }
+    return [...grouped.values()].sort((a, b) => b.revenue - a.revenue);
   },
 
   async getExpenseReport(branchId: string, startDate: Date, endDate: Date) {

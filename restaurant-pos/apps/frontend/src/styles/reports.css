@@ -60,3 +60,89 @@
 /* ── Date Range Selector ───────────────────────────────── */
 .date-range-bar { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .date-range-sep { font-size: var(--text-xs); color: var(--text-muted); }
+
+/* Reports page polish */
+.reports-page { animation: reports-enter 360ms ease-out both; }
+.reports-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-6);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: linear-gradient(120deg, var(--bg-card), #fffaf0);
+  box-shadow: var(--shadow-sm);
+}
+.reports-header h1 { margin: 0; line-height: 1.2; }
+.reports-date-range { margin-top: 6px; color: var(--text-muted); font-size: var(--text-sm); }
+.reports-date-range span { margin: 0 6px; color: var(--text-muted); }
+.reports-header-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--r-full);
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.reports-toolbar {
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg-card);
+}
+.reports-toolbar button { min-height: 34px; }
+.reports-tabs { gap: 4px !important; border-bottom: 1px solid var(--border) !important; }
+.report-tab { position: relative; min-height: 42px; border-bottom-width: 2px; }
+.reports-metrics-grid { gap: var(--sp-3); }
+.report-stat-card {
+  min-height: 104px;
+  border: 1px solid rgba(15, 23, 42, .06);
+  box-shadow: var(--shadow-xs);
+  animation: report-card-enter 420ms ease-out both;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.report-stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.report-stat-card:nth-child(2) { animation-delay: 35ms; }
+.report-stat-card:nth-child(3) { animation-delay: 70ms; }
+.report-stat-card:nth-child(4) { animation-delay: 105ms; }
+.report-stat-card:nth-child(5) { animation-delay: 140ms; }
+.report-stat-label { letter-spacing: .02em; }
+.report-stat-value { line-height: 1.25; overflow-wrap: anywhere; }
+.report-panel {
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+  animation: report-card-enter 460ms ease-out both;
+}
+.report-panel-header { display: flex; align-items: center; justify-content: space-between; border-color: var(--border); }
+.report-panel-header p { margin-top: 3px; color: var(--text-muted); font-size: var(--text-xs); }
+.report-payment-card {
+  min-width: 145px;
+  border: 1px solid var(--border);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.report-payment-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.report-payment-track { height: 4px; margin-top: 10px; border-radius: var(--r-full); background: #e2e8f0; overflow: hidden; }
+.report-payment-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f59e0b, #f97316); }
+.report-table { min-width: 620px; border-collapse: separate; border-spacing: 0; }
+.report-table th { padding-top: 12px !important; padding-bottom: 12px !important; font-weight: var(--fw-semibold); letter-spacing: .04em; }
+.report-table td { padding-top: 13px !important; padding-bottom: 13px !important; border-top: 1px solid #f1f5f9; }
+.report-table tbody tr { transition: background-color 150ms ease; }
+.report-number-cell { text-align: right; font-variant-numeric: tabular-nums; }
+@keyframes reports-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes report-card-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 767px) {
+  .reports-header { align-items: flex-start; padding: var(--sp-4); }
+  .reports-header-note { font-size: 0; padding: 8px; }
+  .reports-tabs { overflow-x: auto; }
+  .report-tab { white-space: nowrap; padding-left: 12px !important; padding-right: 12px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reports-page, .report-stat-card, .report-panel { animation: none; }
+  .report-stat-card, .report-payment-card, .report-table tbody tr { transition: none; }
+}

@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { seedDemoData } from './seed-demo';
 
 const prisma = new PrismaClient();
 
@@ -58,7 +59,7 @@ async function main() {
 
   const superAdmin = await prisma.user.upsert({
     where: { email: 'admin@restaurant.com' },
-    update: { passwordHash, role: 'SUPER_ADMIN', branchId: branch.id },
+    update: {},
     create: {
       name: 'Super Admin',
       email: 'admin@restaurant.com',
@@ -118,7 +119,8 @@ async function main() {
     },
   });
 
-  for (let i = 1; i <= 10; i++) {
+  const tableCapacities = [2, 2, 4, 4, 4, 6, 6, 8, 2, 4, 4, 6, 8, 4, 2];
+  for (let i = 1; i <= tableCapacities.length; i++) {
     await prisma.table.upsert({
       where: { id: `table-${i.toString().padStart(3, '0')}` },
       update: {},
@@ -126,11 +128,11 @@ async function main() {
         id: `table-${i.toString().padStart(3, '0')}`,
         floorId: floor.id,
         number: `T${i.toString().padStart(2, '0')}`,
-        capacity: i <= 4 ? 2 : i <= 8 ? 4 : 6,
+        capacity: tableCapacities[i - 1],
       },
     });
   }
-  console.log('✅ Floor and 10 tables created');
+  console.log('✅ Floor and 15 tables created');
 
   // Menu Categories
   const starters = await prisma.category.upsert({
@@ -243,6 +245,8 @@ async function main() {
     });
   }
   console.log('✅ Menu items created');
+
+  await seedDemoData(prisma, branch.id, floor.id);
 
   // Expense Categories
   const expenseCategories = ['Groceries', 'Utilities', 'Salaries', 'Maintenance', 'Marketing', 'Miscellaneous'];

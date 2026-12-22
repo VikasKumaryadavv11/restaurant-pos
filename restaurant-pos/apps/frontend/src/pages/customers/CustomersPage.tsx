@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../services/api';
 import toast from 'react-hot-toast';
 
-interface Customer { id: string; name: string; phone: string; email?: string; address?: string; loyaltyPoints: number; membershipTier: string; createdAt: string; isActive: boolean }
+interface Customer { id: string; name: string; phone: string; email?: string; address?: string; loyaltyPoints: number; membershipTier: string; createdAt: string; isActive: boolean; totalOrders?: number; totalSpending?: number }
 
 const TIER_COLORS: Record<string, string> = {
   BRONZE: 'bg-orange-100 text-orange-700',
@@ -72,23 +72,23 @@ export default function CustomersPage() {
   const totalPages: number = data?.totalPages ?? 1;
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
+    <div className="customer-page space-y-5">
+      <div className="customer-page-header flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Customers</h1>
           <p className="text-sm text-gray-500">{data?.total ?? 0} customers</p>
         </div>
-        <button onClick={openAdd} className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+        <button onClick={openAdd} className="customer-add-btn flex items-center gap-2 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
           + Add Customer
         </button>
       </div>
 
-      <div className="flex gap-3">
+      <div className="customer-toolbar flex gap-3">
         <input type="text" placeholder="Search by name, phone, email..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-72 focus:ring-2 focus:ring-amber-400 focus:border-transparent" />
+          className="customer-search border border-gray-200 rounded-lg px-3 py-2 text-sm w-72 focus:ring-2 focus:ring-amber-400 focus:border-transparent" />
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="customer-panel bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         {isLoading ? (
           <div className="p-8 text-center text-gray-400">Loading customers...</div>
         ) : customers.length === 0 ? (
@@ -98,7 +98,7 @@ export default function CustomersPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="customer-table w-full text-sm">
               <thead>
                 <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
                   <th className="text-left px-5 py-3">Name</th>
@@ -106,6 +106,8 @@ export default function CustomersPage() {
                   <th className="text-left px-5 py-3">Email</th>
                   <th className="text-left px-5 py-3">Tier</th>
                   <th className="text-left px-5 py-3">Points</th>
+                  <th className="text-left px-5 py-3">Orders</th>
+                  <th className="text-left px-5 py-3">Spend</th>
                   <th className="text-left px-5 py-3">Joined</th>
                   <th className="text-left px-5 py-3">Actions</th>
                 </tr>
@@ -120,6 +122,8 @@ export default function CustomersPage() {
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${TIER_COLORS[c.membershipTier] ?? 'bg-gray-100 text-gray-600'}`}>{c.membershipTier}</span>
                     </td>
                     <td className="px-5 py-3 font-medium text-amber-600">{c.loyaltyPoints} pts</td>
+                    <td className="px-5 py-3">{c.totalOrders ?? 0}</td>
+                    <td className="px-5 py-3 font-medium">₹{Number(c.totalSpending ?? 0).toFixed(2)}</td>
                     <td className="px-5 py-3 text-gray-500">{new Date(c.createdAt).toLocaleDateString('en-IN')}</td>
                     <td className="px-5 py-3">
                       <div className="flex gap-2">

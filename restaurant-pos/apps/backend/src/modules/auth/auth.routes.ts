@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authController } from './controllers/auth.controller';
-import { authenticate } from '../../middleware/authenticate';
+import { authenticate, authorize } from '../../middleware/authenticate';
 import { authRateLimiter } from '../../middleware/rateLimiter';
 
 const router = Router();
@@ -12,7 +12,7 @@ const router = Router();
  *     tags: [Auth]
  *     summary: Register a new user
  */
-router.post('/register', authController.register);
+router.post('/register', authenticate, authorize('SUPER_ADMIN', 'OWNER', 'MANAGER'), authController.register);
 
 /**
  * @swagger

@@ -16,11 +16,12 @@ interface CreateBillInput {
   couponCode?: string;
   payments: PaymentInput[];
   customDiscount?: number;
+  customServiceChargeRate?: number;
   generateUpiQr?: boolean; // if true, skip payments array and generate QR instead
 }
 
 export const billingService = {
-  async calculateBill(orderId: string, couponCode?: string, customDiscount = 0) {
+  async calculateBill(orderId: string, couponCode?: string, customDiscount = 0, customServiceChargeRate?: number) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: {
@@ -31,16 +32,16 @@ export const billingService = {
     if (!order) throw new AppError('Order not found', 404);
 
     const settings = order.branch.restaurant.settings;
-    const cgstRate = Number(settings?.cgstRate ?? 9);
-    const sgstRate = Number(settings?.sgstRate ?? 9);
-    const serviceChargeRate = Number(settings?.serviceCharge ?? 0);
+    const serviceChargeRate = customServiceChargeRate ?? Number(settings?.serviceCharge ?? 0);
 
     let subtotal = new Decimal(0);
+    let itemTax = new Decimal(0);
     const itemBreakdown = order.items.map((item) => {
       const basePrice = new Decimal(item.unitPrice);
       const addonTotal = item.addons.reduce((sum, a) => sum.plus(new Decimal(a.price).times(a.quantity)), new Decimal(0));
       const itemTotal = basePrice.plus(addonTotal).times(item.quantity);
       subtotal = subtotal.plus(itemTotal);
+      itemTax = itemTax.plus(item.taxAmount);
       return { ...item, itemTotal: itemTotal.toNumber() };
     });
 
@@ -60,13 +61,13 @@ export const billingService = {
       if (coupon.maxDiscount) couponDiscount = Decimal.min(couponDiscount, coupon.maxDiscount);
     }
 
-    const totalDiscount = couponDiscount.plus(customDiscount);
+    const totalDiscount = Decimal.min(subtotal, couponDiscount.plus(customDiscount));
     const discountedSubtotal = subtotal.minus(totalDiscount);
     const serviceCharge = discountedSubtotal.times(serviceChargeRate).dividedBy(100);
-    const taxableAmount = discountedSubtotal.plus(serviceCharge);
-    const cgst = taxableAmount.times(cgstRate).dividedBy(100);
-    const sgst = taxableAmount.times(sgstRate).dividedBy(100);
-    const totalBeforeRound = taxableAmount.plus(cgst).plus(sgst);
+    const discountedItemTax = subtotal.isZero() ? new Decimal(0) : itemTax.times(discountedSubtotal).dividedBy(subtotal);
+    const cgst = discountedItemTax.dividedBy(2);
+    const sgst = discountedItemTax.minus(cgst);
+    const totalBeforeRound = discountedSubtotal.plus(serviceCharge).plus(cgst).plus(sgst);
     const roundOff = new Decimal(Math.round(totalBeforeRound.toNumber()) - totalBeforeRound.toNumber());
     const total = totalBeforeRound.plus(roundOff);
 
@@ -80,8 +81,8 @@ export const billingService = {
       sgst: sgst.toNumber(),
       roundOff: roundOff.toNumber(),
       totalAmount: total.toNumber(),
-      cgstRate,
-      sgstRate,
+      cgstRate: subtotal.isZero() ? 0 : Number(discountedItemTax.times(100).dividedBy(discountedSubtotal.isZero() ? 1 : discountedSubtotal).dividedBy(2)),
+      sgstRate: subtotal.isZero() ? 0 : Number(discountedItemTax.times(100).dividedBy(discountedSubtotal.isZero() ? 1 : discountedSubtotal).dividedBy(2)),
       serviceChargeRate,
       coupon,
       itemBreakdown,
@@ -89,12 +90,12 @@ export const billingService = {
   },
 
   async createBill(input: CreateBillInput) {
-    const { orderId, couponCode, payments, customDiscount = 0, generateUpiQr = false } = input;
+    const { orderId, couponCode, payments, customDiscount = 0, customServiceChargeRate, generateUpiQr = false } = input;
 
     const existingBill = await prisma.bill.findUnique({ where: { orderId } });
     if (existingBill && !existingBill.isVoid) throw new AppError('Bill already exists for this order', 409);
 
-    const calc = await this.calculateBill(orderId, couponCode, customDiscount);
+    const calc = await this.calculateBill(orderId, couponCode, customDiscount, customServiceChargeRate);
 
     // UPI QR flow — bill stays PENDING until payment confirmed via webhook/polling
     if (generateUpiQr) {
@@ -146,6 +147,14 @@ export const billingService = {
           },
         });
 
+        await tx.order.update({ where: { id: orderId }, data: {
+          taxAmount: calc.cgst + calc.sgst,
+          discountAmount: calc.totalDiscount,
+          serviceCharge: calc.serviceCharge,
+          roundOff: calc.roundOff,
+          totalAmount: calc.totalAmount,
+        } });
+
         if (calc.coupon) {
           await tx.coupon.update({ where: { id: calc.coupon.id }, data: { usedCount: { increment: 1 } } });
           await tx.orderCoupon.create({ data: { orderId, couponId: calc.coupon.id, discountAmount: calc.couponDiscount } });
@@ -193,7 +202,13 @@ export const billingService = {
         include: { payments: true },
       });
 
-      await tx.order.update({ where: { id: orderId }, data: { status: 'COMPLETED' } });
+      await tx.order.update({ where: { id: orderId }, data: {
+        taxAmount: calc.cgst + calc.sgst,
+        discountAmount: calc.totalDiscount,
+        serviceCharge: calc.serviceCharge,
+        roundOff: calc.roundOff,
+        totalAmount: calc.totalAmount,
+      } });
 
       if (calc.coupon) {
         await tx.coupon.update({ where: { id: calc.coupon.id }, data: { usedCount: { increment: 1 } } });

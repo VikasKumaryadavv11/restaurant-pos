@@ -5,7 +5,7 @@ import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
 
 interface Floor { id: string; name: string }
-interface Table { id: string; number: string; capacity: number; status: string; floor: Floor }
+interface Table { id: string; number: string; capacity: number; status: string; floor: Floor; orders?: { id: string; orderNumber: string; status: string; totalAmount: number }[] }
 
 /* Map status → CSS class suffix used in tables.css */
 const STATUS_CLS: Record<string, string> = {
@@ -91,17 +91,17 @@ export default function TablesPage() {
   tables.forEach((t) => { if (t.status in counts) counts[t.status]++; });
 
   return (
-    <div className="page-section">
+    <div className="page-section seating-page">
 
       {/* ── Header ── */}
-      <div className="page-header">
+      <div className="page-header seating-header">
         <div className="page-header-left">
           <h1 className="page-title">Table Management</h1>
           <p className="page-subtitle">{tables.length} tables total</p>
         </div>
         {isAdmin && (
           <div className="page-header-actions">
-            <button onClick={openAdd} className="btn btn-primary">+ Add Table</button>
+            <button onClick={openAdd} className="btn btn-primary seating-add-button">+ Add Table</button>
           </div>
         )}
       </div>
@@ -112,6 +112,15 @@ export default function TablesPage() {
           <div
             key={status}
             onClick={() => setFilterStatus(filterStatus === status ? '' : status)}
+            role="button"
+            tabIndex={0}
+            aria-pressed={filterStatus === status}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                setFilterStatus(filterStatus === status ? '' : status);
+              }
+            }}
             className={`table-stat-card ${STATUS_CLS[status]}${filterStatus === status ? ' selected' : ''}`}
           >
             <div className="table-stat-icon">{STATUS_ICONS[status]}</div>
@@ -147,6 +156,11 @@ export default function TablesPage() {
               <div className="table-cell-seats">{table.capacity} seats</div>
               <div className="table-cell-status">{STATUS_ICONS[table.status]} {table.status}</div>
               <div className="table-cell-floor">{table.floor.name}</div>
+              {table.orders?.[0] && (
+                <div className="table-active-order" title={`Active order ${table.orders[0].orderNumber}`}>
+                  {table.orders[0].orderNumber} · ₹{Number(table.orders[0].totalAmount).toFixed(0)}
+                </div>
+              )}
 
               {isAdmin && (
                 <div className="table-cell-actions">
@@ -194,8 +208,12 @@ export default function TablesPage() {
                   onChange={(e) => setForm({ ...form, floorId: e.target.value })}
                   className="form-select"
                 >
+                  {!floors.length && <option value="">No floors available for this branch</option>}
                   {floors.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
                 </select>
+                {!floors.length && (
+                  <p className="form-hint">Create a floor for this branch before adding a table.</p>
+                )}
               </div>
               <div className="form-group">
                 <label className="form-label">Table Number</label>

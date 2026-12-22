@@ -1,17 +1,18 @@
 import { useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, assetUrl } from '../../services/api';
+import MenuItemImage from '../../components/shared/MenuItemImage';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
 
 interface Category { id: string; name: string }
 interface MenuItem {
   id: string; name: string; description?: string; basePrice: number;
-  taxRate: number; isVeg: boolean; isAvailable: boolean; image?: string;
+  taxRate: number; isVeg: boolean; isAvailable: boolean; image?: string; preparationTime?: number;
   category: Category; categoryId: string;
 }
 
-const EMPTY = { name: '', description: '', categoryId: '', basePrice: '', taxRate: '5', isVeg: true, isAvailable: true };
+const EMPTY = { name: '', description: '', categoryId: '', basePrice: '', taxRate: '5', preparationTime: '15', isVeg: true, isAvailable: true };
 
 export default function MenuPage() {
   const qc      = useQueryClient();
@@ -35,7 +36,7 @@ export default function MenuPage() {
     queryFn: async () => (await api.get('/menu/categories')).data.data,
   });
 
-  const { data: items = [], isLoading } = useQuery<MenuItem[]>({
+  const { data: items = [], isLoading, isError, error, refetch } = useQuery<MenuItem[]>({
     queryKey: ['menu-items', filterCat, filterAvail],
     queryFn: async () => {
       const p = new URLSearchParams();
@@ -96,7 +97,7 @@ export default function MenuPage() {
 
   function openAdd() { setForm({ ...EMPTY }); setImageFile(null); setImagePreview(''); setEditing(null); setModal('add'); }
   function openEdit(item: MenuItem) {
-    setForm({ name: item.name, description: item.description ?? '', categoryId: item.categoryId, basePrice: String(item.basePrice), taxRate: String(item.taxRate), isVeg: item.isVeg, isAvailable: item.isAvailable });
+    setForm({ name: item.name, description: item.description ?? '', categoryId: item.categoryId, basePrice: String(item.basePrice), taxRate: String(item.taxRate), preparationTime: String(item.preparationTime ?? 15), isVeg: item.isVeg, isAvailable: item.isAvailable });
     setImageFile(null); setImagePreview(item.image ? assetUrl(item.image) : ''); setEditing(item); setModal('edit');
   }
   function closeModal() { setModal(null); setEditing(null); setImageFile(null); setImagePreview(''); }
@@ -134,6 +135,14 @@ export default function MenuPage() {
         <div className="menu-grid">
           {[...Array(10)].map((_, i) => <div key={i} className="skeleton" style={{ height: 220, borderRadius: 'var(--r-xl)' }} />)}
         </div>
+      ) : isError ? (
+        <div className="menu-empty">
+          <div className="menu-empty-title">Could not load menu items</div>
+          <div className="menu-empty-sub">
+            {(error as any)?.response?.data?.message ?? 'Check your connection and sign in again, then retry.'}
+          </div>
+          <button onClick={() => refetch()} className="btn btn-primary" style={{ marginTop: 'var(--sp-3)' }}>Retry</button>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="menu-empty">
           <div className="menu-empty-icon">🍽</div>
@@ -145,9 +154,7 @@ export default function MenuPage() {
           {filtered.map((item) => (
             <div key={item.id} className={`menu-card${item.isAvailable ? '' : ' unavailable'}`}>
               <div className="menu-card-img">
-                {item.image
-                  ? <img src={assetUrl(item.image)} alt={item.name} />
-                  : <span>{item.isVeg ? '🥗' : '🍗'}</span>}
+                <MenuItemImage src={item.image} name={item.name} isVeg={item.isVeg} />
                 <div className={`menu-card-veg ${item.isVeg ? 'veg' : 'nonveg'}`}>
                   <div className="menu-card-veg-dot" />
                 </div>
@@ -160,6 +167,8 @@ export default function MenuPage() {
               <div className="menu-card-body">
                 <div className="menu-card-name">{item.name}</div>
                 <div className="menu-card-cat">{item.category.name}</div>
+                {item.description && <div className="menu-card-description">{item.description}</div>}
+                <div className="menu-card-prep">~{item.preparationTime ?? 15} min</div>
                 <div className="menu-card-price">₹{Number(item.basePrice).toFixed(2)}</div>
                 {canEdit && (
                   <div className="menu-card-actions">
@@ -218,6 +227,10 @@ export default function MenuPage() {
                 <div className="form-group">
                   <label className="form-label">Tax Rate (%)</label>
                   <input type="number" value={form.taxRate} onChange={(e) => setForm({ ...form, taxRate: e.target.value })} min="0" max="100" className="form-input" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Preparation time (minutes)</label>
+                  <input type="number" value={form.preparationTime} onChange={(e) => setForm({ ...form, preparationTime: e.target.value })} min="1" max="240" className="form-input" />
                 </div>
                 <div className="form-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 'var(--sp-4)', paddingTop: 'var(--sp-3)' }}>
                   <label className="toggle">

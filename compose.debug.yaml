@@ -1,0 +1,6 @@
+services:
+  restaurantpos:
+    image: restaurantpos
+    build:
+      context: .
+      dockerfile: ./Dockerfile

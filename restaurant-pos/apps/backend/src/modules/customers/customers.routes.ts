@@ -15,10 +15,19 @@ router.get('/', async (req, res) => {
     { email: { contains: search as string } },
   ];
   const [customers, total] = await Promise.all([
-    prisma.customer.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (Number(page) - 1) * Number(limit), take: Number(limit) }),
+    prisma.customer.findMany({ where, include: { _count: { select: { orders: true } } }, orderBy: { createdAt: 'desc' }, skip: (Number(page) - 1) * Number(limit), take: Number(limit) }),
     prisma.customer.count({ where }),
   ]);
-  res.json({ success: true, data: { customers, total, page: Number(page), totalPages: Math.ceil(total / Number(limit)) } });
+  const spending = customers.length ? await prisma.order.groupBy({
+    by: ['customerId'],
+    where: { customerId: { in: customers.map((customer) => customer.id) }, status: { notIn: ['CANCELLED', 'REFUNDED'] } },
+    _sum: { totalAmount: true },
+  }) : [];
+  const totals = new Map(spending.map((row) => [row.customerId, Number(row._sum.totalAmount ?? 0)]));
+  res.json({ success: true, data: {
+    customers: customers.map(({ _count, ...customer }) => ({ ...customer, totalOrders: _count.orders, totalSpending: totals.get(customer.id) ?? 0 })),
+    total, page: Number(page), totalPages: Math.ceil(total / Number(limit)),
+  } });
 });
 
 router.get('/:id', async (req, res) => {
@@ -27,13 +36,16 @@ router.get('/:id', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const schema = z.object({ name: z.string(), phone: z.string(), email: z.string().email().optional(), address: z.string().optional() });
-  const customer = await prisma.customer.create({ data: schema.parse(req.body) });
+  const schema = z.object({ name: z.string().min(1), phone: z.string().min(5), email: z.union([z.string().email(), z.literal('')]).optional(), address: z.string().optional() });
+  const parsed = schema.parse(req.body);
+  const customer = await prisma.customer.create({ data: { ...parsed, email: parsed.email || undefined } });
   res.status(201).json({ success: true, data: customer });
 });
 
 router.put('/:id', async (req, res) => {
-  const customer = await prisma.customer.update({ where: { id: req.params.id }, data: req.body });
+  const schema = z.object({ name: z.string().min(1).optional(), phone: z.string().min(5).optional(), email: z.union([z.string().email(), z.literal(''), z.null()]).optional(), address: z.string().optional() });
+  const parsed = schema.parse(req.body);
+  const customer = await prisma.customer.update({ where: { id: req.params.id }, data: { ...parsed, ...(parsed.email === '' ? { email: null } : {}) } });
   res.json({ success: true, data: customer });
 });
 

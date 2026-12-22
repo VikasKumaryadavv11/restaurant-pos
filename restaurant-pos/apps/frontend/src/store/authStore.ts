@@ -43,3 +43,9 @@ export const useAuthStore = create<AuthState>()(
     { name: 'auth-store', partialize: (s) => ({ user: s.user, accessToken: s.accessToken, isAuthenticated: s.isAuthenticated }) }
   )
 );
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('auth:expired', () => {
+    useAuthStore.setState({ user: null, accessToken: null, isAuthenticated: false });
+  });
+}

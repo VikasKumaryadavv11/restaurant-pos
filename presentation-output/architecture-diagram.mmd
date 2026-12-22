@@ -1,0 +1,9 @@
+flowchart LR
+  UI[React 18 + TypeScript + Vite] -->|REST /api/v1| API[Express + TypeScript API]
+  UI <-->|Socket.IO events| API
+  API --> ORM[Prisma ORM]
+  ORM --> DB[(MySQL)]
+  API -. optional cache .-> Redis[(Redis)]
+  API --> MOD[Auth · Menu · Orders · Billing · Kitchen · Tables · Inventory · Reports]
+  KOT[Kitchen screen in React app] <-->|KOT / order events| API
+  API --> PAY[Cash · Card · UPI · Wallet billing]

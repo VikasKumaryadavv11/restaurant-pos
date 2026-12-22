@@ -7,6 +7,7 @@ interface DashboardData {
   weeklyRevenue: number; weeklyBills: number;
   monthlyRevenue: number; monthlyBills: number;
   todayOrders: number; pendingOrders: number; kitchenOrders: number;
+  activeOrders: number; availableTables: number; occupiedTables: number; totalMenuItems: number;
   topItems: { name: string; quantity: number }[];
   recentOrders: { id: string; orderNumber: string; status: string; totalAmount: number; createdAt: string; table?: { number: string } }[];
   weeklyChart: { date: string; revenue: number }[];
@@ -124,6 +125,18 @@ export default function DashboardPage() {
             <div className="status-mini-value">{data?.pendingOrders ?? 0}</div>
             <div className="status-mini-label">Pending Orders</div>
           </div>
+        </div>
+        <div className="status-mini-card">
+          <div className="status-mini-icon green">🟢</div>
+          <div><div className="status-mini-value">{data?.availableTables ?? 0}</div><div className="status-mini-label">Available Tables</div></div>
+        </div>
+        <div className="status-mini-card">
+          <div className="status-mini-icon red">🔴</div>
+          <div><div className="status-mini-value">{data?.occupiedTables ?? 0}</div><div className="status-mini-label">Occupied Tables</div></div>
+        </div>
+        <div className="status-mini-card">
+          <div className="status-mini-icon orange">🍽️</div>
+          <div><div className="status-mini-value">{data?.totalMenuItems ?? 0}</div><div className="status-mini-label">Menu Items</div></div>
         </div>
         <div className="status-mini-card">
           <div className="status-mini-icon orange">👨‍🍳</div>

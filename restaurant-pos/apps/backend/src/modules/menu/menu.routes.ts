@@ -8,6 +8,7 @@ import path from 'path';
 import fs from 'fs';
 
 const router = Router();
+const multipartBoolean = z.preprocess((value) => typeof value === 'string' ? value === 'true' : value, z.boolean()).optional();
 
 // Multer setup for image uploads
 const uploadDir = path.join(process.cwd(), 'uploads', 'menu');
@@ -127,8 +128,9 @@ router.post(
       description: z.string().optional(),
       basePrice: z.coerce.number().positive(),
       taxRate: z.coerce.number().min(0).max(100).optional(),
-      isVeg: z.coerce.boolean().optional(),
-      isAvailable: z.coerce.boolean().optional(),
+      preparationTime: z.coerce.number().int().min(1).max(240).optional(),
+      isVeg: multipartBoolean,
+      isAvailable: multipartBoolean,
       sortOrder: z.coerce.number().optional(),
     });
 
@@ -156,8 +158,9 @@ router.put(
       description: z.string().optional(),
       basePrice: z.coerce.number().positive().optional(),
       taxRate: z.coerce.number().min(0).max(100).optional(),
-      isVeg: z.coerce.boolean().optional(),
-      isAvailable: z.coerce.boolean().optional(),
+      preparationTime: z.coerce.number().int().min(1).max(240).optional(),
+      isVeg: multipartBoolean,
+      isAvailable: multipartBoolean,
       sortOrder: z.coerce.number().optional(),
     });
 

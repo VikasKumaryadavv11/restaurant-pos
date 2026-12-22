@@ -7,6 +7,7 @@ const createBillSchema = z.object({
   orderId: z.string(),
   couponCode: z.string().optional(),
   customDiscount: z.number().min(0).optional(),
+  customServiceChargeRate: z.number().min(0).max(20).optional(),
   generateUpiQr: z.boolean().optional(),
   payments: z.array(z.object({
     method: z.enum(['CASH', 'CARD', 'UPI', 'WALLET']),

@@ -1,4 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import toast from 'react-hot-toast';
 import Receipt from './Receipt';
 import type { ReceiptData } from '../../types/receipt';
 import { api } from '../../services/api';
@@ -7,6 +9,7 @@ interface PrintModalProps {
   data: ReceiptData;
   billId?: string;
   billNumber?: string;
+  orderId?: string;
   onClose: () => void;
   onPaymentConfirmed?: (txnId: string) => void;
 }
@@ -14,23 +17,51 @@ interface PrintModalProps {
 export default function PrintModal({
   data,
   billId,
+  billNumber,
+  orderId,
   onClose,
   onPaymentConfirmed,
 }: PrintModalProps) {
   const [mode, setMode]               = useState<'thermal' | 'a4'>('thermal');
+  const [downloading, setDownloading] = useState(false);
   const [receiptData, setReceiptData] = useState<ReceiptData>(data);
   const receiptRef                    = useRef<HTMLDivElement>(null);
   const pollRef                       = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const handlePrint = useCallback(() => {
-    document.documentElement.setAttribute('data-print-mode', mode);
-    window.print();
     const cleanup = () => {
       document.documentElement.removeAttribute('data-print-mode');
       window.removeEventListener('afterprint', cleanup);
     };
     window.addEventListener('afterprint', cleanup);
+    document.documentElement.setAttribute('data-print-mode', mode);
+    window.print();
   }, [mode]);
+
+  const handleDownloadPdf = useCallback(async () => {
+    if (!orderId) {
+      toast.error('This bill is not linked to a saved order. Use Print instead.');
+      return;
+    }
+    setDownloading(true);
+    try {
+      const response = await api.get(`/billing/order/${encodeURIComponent(orderId)}/print`, {
+        responseType: 'blob',
+      });
+      const url = URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `bill-${(billNumber || orderId).replace(/[^a-zA-Z0-9_-]/g, '-')}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message ?? 'Could not download bill PDF');
+    } finally {
+      setDownloading(false);
+    }
+  }, [billNumber, orderId]);
 
   // ── Silent background polling — updates receipt inside preview when paid ──
   useEffect(() => {
@@ -80,6 +111,9 @@ export default function PrintModal({
           <div className="print-modal-header">
             <div className="print-modal-title">🖨️ Print Preview</div>
             <div className="print-modal-controls">
+              <button onClick={handleDownloadPdf} className="btn btn-ghost btn-sm" disabled={!orderId || downloading}>
+                {downloading ? 'Preparing PDF…' : 'Download PDF'}
+              </button>
               <div className="print-mode-toggle">
                 <button
                   onClick={() => setMode('thermal')}
@@ -119,6 +153,9 @@ export default function PrintModal({
             </span>
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={onClose} className="btn btn-ghost btn-sm">Close</button>
+              <button onClick={handleDownloadPdf} className="btn btn-ghost btn-sm" disabled={!orderId || downloading}>
+                {downloading ? 'Preparing PDF…' : 'Download PDF'}
+              </button>
               <button onClick={handlePrint} className="btn btn-primary btn-sm">
                 🖨️ Print Now
               </button>
@@ -129,9 +166,12 @@ export default function PrintModal({
 
       {/* Receipt clone rendered outside the modal — this is what actually prints.
            Screen: hidden. Print: shown as static block, white page, no overlay. */}
-      <div className="print-only-receipt" aria-hidden="true">
-        <Receipt data={receiptData} mode={mode} />
-      </div>
+      {createPortal(
+        <div className="print-only-receipt" aria-hidden="true">
+          <Receipt data={receiptData} mode={mode} />
+        </div>,
+        document.body
+      )}
     </>
   );
 }

@@ -311,6 +311,7 @@ model MenuItem {
   image         String?  @db.VarChar(500)
   basePrice     Decimal  @db.Decimal(10, 2)
   taxRate       Decimal  @default(0) @db.Decimal(5, 2)
+  preparationTime Int    @default(15)
   isVeg         Boolean  @default(true)
   isAvailable   Boolean  @default(true)
   isCombo       Boolean  @default(false)

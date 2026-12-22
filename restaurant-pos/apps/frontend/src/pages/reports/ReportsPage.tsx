@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 
-type ReportTab = 'sales' | 'items' | 'tax' | 'expenses';
+type ReportTab = 'sales' | 'items' | 'categories' | 'tax' | 'expenses';
 
 function today() { return new Date().toISOString().split('T')[0]; }
 function daysAgo(n: number) { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().split('T')[0]; }
@@ -20,7 +20,6 @@ export default function ReportsPage() {
   const effectiveEnd = range === 'custom' ? endDate : today();
 
   const params = `branchId=${user?.branchId ?? ''}&startDate=${effectiveStart}&endDate=${effectiveEnd}`;
-
   const { data: salesData, isLoading: salesLoading } = useQuery({
     queryKey: ['report-sales', params],
     queryFn: async () => (await api.get(`/reports/sales?${params}`)).data.data,
@@ -31,6 +30,12 @@ export default function ReportsPage() {
     queryKey: ['report-items', params],
     queryFn: async () => (await api.get(`/reports/items?${params}`)).data.data,
     enabled: tab === 'items',
+  });
+
+  const { data: categoryData = [], isLoading: categoryLoading } = useQuery({
+    queryKey: ['report-categories', params],
+    queryFn: async () => (await api.get(`/reports/categories?${params}`)).data.data,
+    enabled: tab === 'categories',
   });
 
   const { data: taxData, isLoading: taxLoading } = useQuery({
@@ -45,6 +50,9 @@ export default function ReportsPage() {
     enabled: tab === 'expenses',
   });
 
+  const paymentTotal = Object.values((salesData?.byPaymentMethod ?? {}) as Record<string, number>)
+    .reduce((sum, amount) => sum + Number(amount), 0);
+
   function exportCSV(rows: Record<string, unknown>[], filename: string) {
     if (!rows.length) return;
     const keys = Object.keys(rows[0]);
@@ -56,16 +64,17 @@ export default function ReportsPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
+    <div className="reports-page space-y-5">
+      <div className="reports-header">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Reports</h1>
-          <p className="text-sm text-gray-500">{effectiveStart} to {effectiveEnd}</p>
+          <p className="reports-date-range">{effectiveStart} <span>to</span> {effectiveEnd}</p>
         </div>
+        <div className="reports-header-note"><span className="live-dot" /> Sales overview</div>
       </div>
 
       {/* Date range */}
-      <div className="flex flex-wrap gap-2 items-center">
+      <div className="reports-toolbar flex flex-wrap gap-2 items-center">
         {(['today', 'week', 'month', 'custom'] as const).map((r) => (
           <button key={r} onClick={() => setRange(r)}
             className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors capitalize ${range === r ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-gray-600 border-gray-200 hover:border-amber-300'}`}>
@@ -82,11 +91,11 @@ export default function ReportsPage() {
       </div>
 
       {/* Report tabs */}
-      <div className="flex gap-2 border-b border-gray-200">
-        {(['sales', 'items', 'tax', 'expenses'] as ReportTab[]).map((t) => (
+      <div className="reports-tabs flex gap-2 border-b border-gray-200" role="tablist" aria-label="Report type">
+        {(['sales', 'items', 'categories', 'tax', 'expenses'] as ReportTab[]).map((t) => (
           <button key={t} onClick={() => setTab(t)}
-            className={`px-4 py-2 text-sm font-medium capitalize border-b-2 transition-colors ${tab === t ? 'border-amber-500 text-amber-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
-            {t === 'items' ? 'Item Sales' : t}
+            className={`report-tab px-4 py-2 text-sm font-medium capitalize border-b-2 transition-colors ${tab === t ? 'active border-amber-500 text-amber-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+            {t === 'items' ? 'Item Sales' : t === 'categories' ? 'Categories' : t}
           </button>
         ))}
       </div>
@@ -96,24 +105,24 @@ export default function ReportsPage() {
         <div className="space-y-4">
           {salesLoading ? <div className="text-center py-8 text-gray-400">Loading...</div> : !salesData ? null : (
             <>
-              <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-                {[
+              <div className="reports-summary-grid reports-metrics-grid grid grid-cols-2 lg:grid-cols-5 gap-3">
+                {[ 
                   { label: 'Total Revenue', value: `₹${Number(salesData.totalRevenue).toFixed(2)}`, color: 'bg-green-50 text-green-700' },
                   { label: 'Total Bills', value: salesData.totalBills, color: 'bg-blue-50 text-blue-700' },
                   { label: 'Avg Bill Value', value: `₹${Number(salesData.avgBillValue).toFixed(2)}`, color: 'bg-purple-50 text-purple-700' },
                   { label: 'Total Tax', value: `₹${Number(salesData.totalTax).toFixed(2)}`, color: 'bg-orange-50 text-orange-700' },
                   { label: 'Total Discount', value: `₹${Number(salesData.totalDiscount).toFixed(2)}`, color: 'bg-red-50 text-red-700' },
                 ].map(({ label, value, color }) => (
-                  <div key={label} className={`rounded-xl p-4 ${color}`}>
-                    <p className="text-xs font-medium opacity-70">{label}</p>
-                    <p className="text-xl font-bold mt-1">{value}</p>
+                  <div key={label} className={`report-stat-card rounded-xl p-4 ${color}`}>
+                    <p className="report-stat-label text-xs font-medium opacity-70">{label}</p>
+                    <p className="report-stat-value text-xl font-bold mt-1">{value}</p>
                   </div>
                 ))}
               </div>
 
               {/* Payment methods */}
               {salesData.byPaymentMethod && Object.keys(salesData.byPaymentMethod).length > 0 && (
-                <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                <div className="report-panel bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-semibold text-gray-900">By Payment Method</h3>
                     <button onClick={() => exportCSV(salesData.daily ?? [], 'sales')} className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-lg font-medium">
@@ -122,9 +131,12 @@ export default function ReportsPage() {
                   </div>
                   <div className="flex flex-wrap gap-3">
                     {Object.entries(salesData.byPaymentMethod as Record<string, number>).map(([method, amount]) => (
-                      <div key={method} className="bg-gray-50 rounded-xl px-4 py-3 text-center">
+                      <div key={method} className="report-payment-card bg-gray-50 rounded-xl px-4 py-3 text-center">
                         <p className="text-xs text-gray-500">{method}</p>
                         <p className="font-bold text-gray-900">₹{Number(amount).toFixed(2)}</p>
+                        <div className="report-payment-track" aria-label={`${paymentTotal ? Math.round(Number(amount) / paymentTotal * 100) : 0}% of revenue`}>
+                          <span style={{ width: `${paymentTotal ? Number(amount) / paymentTotal * 100 : 0}%` }} />
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -133,19 +145,19 @@ export default function ReportsPage() {
 
               {/* Daily breakdown */}
               {salesData.daily?.length > 0 && (
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                  <div className="p-5 border-b"><h3 className="font-semibold text-gray-900">Daily Breakdown</h3></div>
+                <div className="report-panel bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                  <div className="report-panel-header p-5 border-b"><div><h3 className="font-semibold text-gray-900">Daily Breakdown</h3><p>Sales totals for each day in this period</p></div></div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <table className="report-table w-full text-sm">
                       <thead><tr className="bg-gray-50 text-gray-500 text-xs uppercase"><th className="text-left px-5 py-3">Date</th><th className="text-left px-5 py-3">Revenue</th><th className="text-left px-5 py-3">Bills</th><th className="text-left px-5 py-3">Tax</th><th className="text-left px-5 py-3">Discount</th></tr></thead>
                       <tbody>
-                        {salesData.daily.map((d: { date: string; revenue: number; bills: number; tax: number; discount: number }) => (
+                        {salesData.daily.map((d: { date: string; revenue: number; bills?: number; billCount?: number; tax?: number; totalTax?: number; discount?: number; totalDiscount?: number }) => (
                           <tr key={d.date} className="border-t border-gray-50 hover:bg-gray-50/50">
                             <td className="px-5 py-3 font-medium">{d.date}</td>
                             <td className="px-5 py-3 text-green-600 font-medium">₹{Number(d.revenue).toFixed(2)}</td>
-                            <td className="px-5 py-3">{d.bills}</td>
-                            <td className="px-5 py-3">₹{Number(d.tax).toFixed(2)}</td>
-                            <td className="px-5 py-3">₹{Number(d.discount).toFixed(2)}</td>
+                            <td className="px-5 py-3 report-number-cell">{Number(d.bills ?? d.billCount ?? 0)}</td>
+                            <td className="px-5 py-3 report-number-cell">₹{Number(d.tax ?? d.totalTax ?? 0).toFixed(2)}</td>
+                            <td className="px-5 py-3 report-number-cell">₹{Number(d.discount ?? d.totalDiscount ?? 0).toFixed(2)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -181,6 +193,23 @@ export default function ReportsPage() {
                     </tr>
                   ))}
                 </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'categories' && (
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="flex items-center justify-between p-5 border-b">
+            <h3 className="font-semibold text-gray-900">Category Sales Report</h3>
+            <button onClick={() => exportCSV(categoryData as Record<string, unknown>[], 'category-sales')} className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-lg font-medium">Export CSV</button>
+          </div>
+          {categoryLoading ? <div className="p-8 text-center text-gray-400">Loading...</div> : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead><tr className="bg-gray-50 text-gray-500 text-xs uppercase"><th className="text-left px-5 py-3">Category</th><th className="text-left px-5 py-3">Qty Sold</th><th className="text-left px-5 py-3">Revenue</th></tr></thead>
+                <tbody>{categoryData.length === 0 ? <tr><td colSpan={3} className="text-center py-8 text-gray-400">No data for this period</td></tr> : categoryData.map((row: { category: string; quantity: number; revenue: number }) => <tr key={row.category} className="border-t border-gray-50"><td className="px-5 py-3 font-medium">{row.category}</td><td className="px-5 py-3">{row.quantity}</td><td className="px-5 py-3 text-green-600 font-medium">₹{Number(row.revenue).toFixed(2)}</td></tr>)}</tbody>
               </table>
             </div>
           )}

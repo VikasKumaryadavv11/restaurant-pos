@@ -1,0 +1,1 @@
+No application screenshots are included. The local frontend and backend HTTP endpoints were reachable during inspection, but no authenticated browser screenshot control was available in this workspace session. The presentation uses editable diagrams and verified source-code details instead of fabricated screenshots.

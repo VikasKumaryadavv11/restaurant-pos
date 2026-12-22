@@ -86,19 +86,19 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
+    <div className="settings-page space-y-5">
+      <div className="settings-page-header flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
           <p className="text-sm text-gray-500">Configure your restaurant</p>
         </div>
-        {saved && <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-xl text-sm font-medium">✅ Saved successfully</div>}
+        {saved && <div className="settings-saved bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-xl text-sm font-medium">✅ Saved successfully</div>}
       </div>
 
-      <div className="flex gap-2 flex-wrap">
+      <div className="settings-tab-bar">
         {TABS.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${tab === t.key ? 'bg-amber-500 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:border-amber-300'}`}>
+            className={`settings-tab-btn ${tab === t.key ? 'active' : ''}`}>
             <span>{t.icon}</span> {t.label}
           </button>
         ))}
@@ -106,14 +106,14 @@ export default function SettingsPage() {
 
       {/* Restaurant Info */}
       {tab === 'restaurant' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5 max-w-2xl">
+        <div className="settings-panel settings-form-panel settings-restaurant-panel space-y-5">
           {/* Logo */}
           <div className="flex items-center gap-4">
             <div className="w-20 h-20 rounded-2xl bg-gray-100 overflow-hidden flex items-center justify-center border-2 border-dashed border-gray-200">
               {restaurant?.logo ? <img src={assetUrl(restaurant.logo)} alt="logo" className="w-full h-full object-cover" /> : <span className="text-3xl">🍽️</span>}
             </div>
             <div>
-              <button onClick={() => logoRef.current?.click()} className="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium">Upload Logo</button>
+              <button onClick={() => logoRef.current?.click()} className="settings-upload-btn text-sm text-gray-700 px-4 py-2 rounded-lg font-medium">Upload Logo</button>
               <p className="text-xs text-gray-400 mt-1">PNG, JPG up to 2MB</p>
               <input ref={logoRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) logoMutation.mutate(f); }} />
             </div>
@@ -138,7 +138,7 @@ export default function SettingsPage() {
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-400 focus:border-transparent resize-none" />
             </div>
           </div>
-          <button onClick={() => restMutation.mutate()} disabled={restMutation.isPending} className="bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white px-6 py-2 rounded-lg text-sm font-medium">
+          <button onClick={() => restMutation.mutate()} disabled={restMutation.isPending} className="settings-save-btn disabled:opacity-50 text-white px-6 py-2 rounded-lg text-sm font-medium">
             {restMutation.isPending ? 'Saving...' : 'Save Changes'}
           </button>
         </div>
@@ -146,7 +146,7 @@ export default function SettingsPage() {
 
       {/* Tax & Charges */}
       {tab === 'tax' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5 max-w-lg">
+        <div className="settings-panel settings-form-panel space-y-5">
           <div className="grid grid-cols-2 gap-4">
             {[
               { k: 'cgstRate', l: 'CGST Rate (%)', p: '9' },
@@ -166,7 +166,7 @@ export default function SettingsPage() {
             <p className="text-xs mt-0.5 text-amber-600">CGST {taxForm.cgstRate}% + SGST {taxForm.sgstRate}%</p>
           </div>
           <button onClick={() => settingsMutation.mutate({ cgstRate: Number(taxForm.cgstRate), sgstRate: Number(taxForm.sgstRate), serviceCharge: Number(taxForm.serviceCharge), loyaltyRate: Number(taxForm.loyaltyRate) })}
-            disabled={settingsMutation.isPending} className="bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white px-6 py-2 rounded-lg text-sm font-medium">
+            disabled={settingsMutation.isPending} className="settings-save-btn disabled:opacity-50 text-white px-6 py-2 rounded-lg text-sm font-medium">
             {settingsMutation.isPending ? 'Saving...' : 'Save Tax Settings'}
           </button>
         </div>
@@ -174,7 +174,7 @@ export default function SettingsPage() {
 
       {/* Receipt */}
       {tab === 'receipt' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5 max-w-lg">
+        <div className="settings-panel settings-form-panel space-y-5">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-medium text-gray-600 mb-1 block">Currency Code</label>
@@ -193,7 +193,7 @@ export default function SettingsPage() {
             </div>
           </div>
           <button onClick={() => settingsMutation.mutate({ receiptFooter: receiptForm.receiptFooter, currency: receiptForm.currency, currencySymbol: receiptForm.currencySymbol })}
-            disabled={settingsMutation.isPending} className="bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white px-6 py-2 rounded-lg text-sm font-medium">
+            disabled={settingsMutation.isPending} className="settings-save-btn disabled:opacity-50 text-white px-6 py-2 rounded-lg text-sm font-medium">
             {settingsMutation.isPending ? 'Saving...' : 'Save Receipt Settings'}
           </button>
         </div>
@@ -201,7 +201,7 @@ export default function SettingsPage() {
 
       {/* Printer */}
       {tab === 'printer' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5 max-w-lg">
+        <div className="settings-panel settings-form-panel space-y-5">
           <div className="space-y-4">
             <div>
               <label className="text-xs font-medium text-gray-600 mb-1 block">Printer Type</label>
@@ -228,7 +228,7 @@ export default function SettingsPage() {
             )}
           </div>
           <button onClick={() => settingsMutation.mutate({ printerType: printerForm.printerType || null, printerIp: printerForm.printerIp || null, printerPort: printerForm.printerPort ? Number(printerForm.printerPort) : null })}
-            disabled={settingsMutation.isPending} className="bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white px-6 py-2 rounded-lg text-sm font-medium">
+            disabled={settingsMutation.isPending} className="settings-save-btn disabled:opacity-50 text-white px-6 py-2 rounded-lg text-sm font-medium">
             {settingsMutation.isPending ? 'Saving...' : 'Save Printer Settings'}
           </button>
         </div>

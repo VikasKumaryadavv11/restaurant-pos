@@ -70,6 +70,7 @@
 .table-cell.reserved  .table-cell-status { color: var(--primary); }
 .table-cell.cleaning  .table-cell-status { color: var(--warning-hover); }
 .table-cell-floor { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.table-active-order { margin-top: 6px; font-size: 10px; font-weight: var(--fw-semibold); color: var(--danger); }
 
 .table-cell-actions { display: flex; gap: 4px; justify-content: center; margin-top: var(--sp-2); flex-wrap: wrap; }
 .table-cell-select {
@@ -81,4 +82,24 @@
   color: var(--text);
   cursor: pointer;
   max-width: 90px;
+}
+
+.seating-page { animation: seating-enter 320ms ease-out both; }
+.seating-header { gap: var(--sp-4); }
+.seating-add-button { min-height: 40px; box-shadow: 0 5px 14px rgba(234, 88, 12, .2); transition: transform 160ms ease, box-shadow 160ms ease; }
+.seating-add-button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(234, 88, 12, .25); }
+.table-stat-card { position: relative; overflow: hidden; animation: seating-card-enter 360ms ease-out both; }
+.table-stat-card::after { content: ''; position: absolute; inset: auto -18px -28px auto; width: 76px; height: 76px; border-radius: 50%; background: currentColor; opacity: .045; pointer-events: none; }
+.table-stat-card:focus-visible { outline: 3px solid rgba(59, 130, 246, .5); outline-offset: 2px; }
+.table-stat-card.selected { box-shadow: 0 0 0 3px rgba(245, 158, 11, .35), var(--shadow-md); }
+.table-cell { min-height: 145px; animation: seating-card-enter 360ms ease-out both; }
+.table-cell:hover { box-shadow: 0 12px 24px rgba(15, 23, 42, .12); }
+.table-cell-actions button { transition: transform 140ms ease, background 140ms ease; }
+.table-cell-actions button:hover { transform: translateY(-1px); }
+.table-cell-select { min-height: 28px; font-weight: var(--fw-semibold); }
+@keyframes seating-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes seating-card-enter { from { opacity: 0; transform: translateY(7px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .seating-page, .table-stat-card, .table-cell { animation: none; }
+  .seating-add-button, .table-cell, .table-cell-actions button { transition: none; }
 }

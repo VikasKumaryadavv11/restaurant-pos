@@ -37,6 +37,12 @@ router.get('/items', async (req, res) => {
   res.json({ success: true, data });
 });
 
+router.get('/categories', async (req, res) => {
+  const { branchId, startDate, endDate } = parseDateRange(req);
+  const data = await reportsService.getCategorySalesReport(branchId, startDate, endDate);
+  res.json({ success: true, data });
+});
+
 router.get('/expenses', async (req, res) => {
   const { branchId, startDate, endDate } = parseDateRange(req);
   const data = await reportsService.getExpenseReport(branchId, startDate, endDate);

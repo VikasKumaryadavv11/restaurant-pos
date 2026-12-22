@@ -42,3 +42,36 @@
 .po-status-ORDERED   { background: var(--primary-light); color: var(--primary); }
 .po-status-RECEIVED  { background: var(--success-light); color: var(--success); }
 .po-status-CANCELLED { background: var(--danger-light);  color: var(--danger); }
+
+.inventory-page { animation: inventory-page-enter 320ms ease-out both; }
+.inventory-page-header { gap: var(--sp-4); flex-wrap: wrap; }
+.inventory-header-actions { flex-wrap: wrap; }
+.inventory-add-btn {
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  box-shadow: 0 5px 14px rgba(234, 88, 12, .2);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+.inventory-add-btn:hover { transform: translateY(-2px); filter: brightness(1.04); box-shadow: 0 8px 18px rgba(234, 88, 12, .25); }
+.inventory-tabs { gap: 4px !important; border-color: var(--border) !important; overflow-x: auto; }
+.inventory-tab { min-height: 42px; white-space: nowrap; }
+.inventory-panel { border-color: var(--border) !important; box-shadow: var(--shadow-sm) !important; animation: inventory-panel-enter 400ms ease-out both; }
+.inventory-table { min-width: 680px; border-collapse: separate; border-spacing: 0; }
+.inventory-table thead th { padding-top: 13px !important; padding-bottom: 13px !important; color: var(--text-muted); font-weight: var(--fw-semibold); letter-spacing: .04em; }
+.inventory-table tbody td { padding-top: 13px !important; padding-bottom: 13px !important; border-top: 1px solid #f1f5f9; }
+.inventory-table tbody tr { transition: background-color 150ms ease; }
+.inventory-table tbody tr:hover { background: #f8fafc; }
+.inventory-table button { min-height: 30px; padding: 5px 10px; border-radius: 8px; transition: transform 150ms ease, filter 150ms ease; }
+.inventory-table button:hover { transform: translateY(-1px); filter: saturate(1.15); }
+@keyframes inventory-page-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes inventory-panel-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 767px) {
+  .inventory-page-header { align-items: flex-start; }
+  .inventory-header-actions { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inventory-page, .inventory-panel { animation: none; }
+  .inventory-add-btn, .inventory-table tbody tr, .inventory-table button { transition: none; }
+}

@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api, assetUrl } from '../../services/api';
+import { api } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
 import PrintModal from '../../components/pos/PrintModal';
+import MenuItemImage from '../../components/shared/MenuItemImage';
 import { usePrint } from '../../hooks/usePrint';
 import type { ReceiptData } from '../../types/receipt';
 
 interface Category { id: string; name: string; menuItems: MenuItem[] }
-interface MenuItem  { id: string; name: string; basePrice: number; taxRate: number; isVeg: boolean; image?: string }
+interface MenuItem  { id: string; name: string; basePrice: number; taxRate: number; isVeg: boolean; image?: string; description?: string; preparationTime?: number }
 interface CartItem extends MenuItem { quantity: number }
 
 const PAYMENT_METHODS = ['CASH', 'CARD', 'UPI', 'WALLET'];
@@ -26,7 +27,8 @@ export default function POSPage() {
   const [payMethod, setPayMethod]           = useState('CASH');
   const [splitBill, setSplitBill]           = useState(false);
   const [splitCount, setSplitCount]         = useState(2);
-  const [orderType, setOrderType]           = useState<'DINE_IN' | 'TAKEAWAY'>('DINE_IN');
+  const [orderType, setOrderType]           = useState<'DINE_IN' | 'TAKEAWAY' | 'DELIVERY'>('DINE_IN');
+  const [dietFilter, setDietFilter]         = useState<'ALL' | 'VEG' | 'NON_VEG'>('ALL');
   const [tableId, setTableId]               = useState('');
   const [tableNumber, setTableNumber]       = useState('');
   const [amountPaid, setAmountPaid]         = useState<number | ''>('');
@@ -35,6 +37,7 @@ export default function POSPage() {
   const [receiptData, setReceiptData]   = useState<ReceiptData | null>(null);
   const [billId, setBillId]             = useState<string | null>(null);
   const [billNumber, setBillNumber]     = useState<string | null>(null);
+  const [savedOrderId, setSavedOrderId] = useState<string | null>(null);
   const [placedOrderNum, setPlacedOrderNum] = useState<string | null>(null);
   const [showPrint, setShowPrint]       = useState(false);
   const [creatingBill, setCreatingBill] = useState(false);
@@ -51,6 +54,7 @@ export default function POSPage() {
     queryFn: async () =>
       (await api.get(`/tables?branchId=${user?.branchId ?? ''}&status=AVAILABLE`)).data.data,
     enabled: orderType === 'DINE_IN',
+    refetchInterval: orderType === 'DINE_IN' ? 15_000 : false,
   });
 
   // ── Derived ───────────────────────────────────────────────────────────────
@@ -59,11 +63,13 @@ export default function POSPage() {
     ? allItems
     : (categories.find((c) => c.id === activeCategory)?.menuItems ?? []);
   const filtered = displayItems.filter((i) =>
-    i.name.toLowerCase().includes(search.toLowerCase())
+    i.name.toLowerCase().includes(search.toLowerCase()) &&
+    (dietFilter === 'ALL' || (dietFilter === 'VEG' ? i.isVeg : !i.isVeg))
   );
 
   const subtotal  = cart.reduce((s, i) => s + Number(i.basePrice) * i.quantity, 0);
-  const taxAmount = cart.reduce((s, i) => s + (Number(i.basePrice) * i.quantity * Number(i.taxRate)) / 100, 0);
+  const rawTaxAmount = cart.reduce((s, i) => s + (Number(i.basePrice) * i.quantity * Number(i.taxRate)) / 100, 0);
+  const taxAmount = subtotal > 0 ? rawTaxAmount * Math.max(0, subtotal - discount) / subtotal : 0;
   const svcAmount = (subtotal * serviceCharge) / 100;
   const total     = Math.round(subtotal + taxAmount + svcAmount - discount);
   const cartCount = cart.reduce((s, i) => s + i.quantity, 0);
@@ -91,7 +97,7 @@ export default function POSPage() {
     setCart([]); setDiscount(0); setServiceCharge(0);
     setTableId(''); setTableNumber(''); setAmountPaid('');
     setSplitBill(false); setSplitCount(2);
-    setReceiptData(null); setBillId(null); setBillNumber(null);
+    setReceiptData(null); setBillId(null); setBillNumber(null); setSavedOrderId(null);
     setPlacedOrderNum(null);
   }
 
@@ -156,6 +162,7 @@ export default function POSPage() {
     mutationFn: async () => {
       if (!user?.branchId) throw new Error('Branch not assigned to your account');
       if (cart.length === 0) throw new Error('Cart is empty');
+      if (orderType === 'DINE_IN' && !tableId) throw new Error('Select an available table for dine-in');
 
       // Step 1: Create order
       const orderRes = await api.post('/orders', {
@@ -171,10 +178,12 @@ export default function POSPage() {
       // For Cash/Card/Wallet — mark bill PAID immediately
       const isUpi = payMethod === 'UPI';
       const billPayload = isUpi
-        ? { orderId: order.id, generateUpiQr: true, payments: [] }
+        ? { orderId: order.id, generateUpiQr: true, customDiscount: discount, customServiceChargeRate: serviceCharge, payments: [] }
         : {
             orderId: order.id,
             generateUpiQr: false,
+            customDiscount: discount,
+            customServiceChargeRate: serviceCharge,
             // Send method only; server auto-fills amount from its own calculation
             payments: [{ method: payMethod as 'CASH' | 'CARD' | 'WALLET', amount: 0 }],
           };
@@ -197,6 +206,7 @@ export default function POSPage() {
       setReceiptData(receipt);
       setBillId(bill.id);
       setBillNumber(bill.billNumber);
+      setSavedOrderId(order.id);
       setPlacedOrderNum(order.orderNumber);
 
       resetCart();
@@ -247,13 +257,14 @@ export default function POSPage() {
           <select
             value={orderType}
             onChange={(e) => {
-              setOrderType(e.target.value as 'DINE_IN' | 'TAKEAWAY');
+              setOrderType(e.target.value as 'DINE_IN' | 'TAKEAWAY' | 'DELIVERY');
               setTableId(''); setTableNumber('');
             }}
             className="form-select"
           >
             <option value="DINE_IN">Dine In</option>
             <option value="TAKEAWAY">Takeaway</option>
+            <option value="DELIVERY">Delivery</option>
           </select>
           {orderType === 'DINE_IN' && (
             <select
@@ -270,6 +281,9 @@ export default function POSPage() {
               ))}
             </select>
           )}
+          <select value={dietFilter} onChange={(e) => setDietFilter(e.target.value as typeof dietFilter)} className="form-select" aria-label="Filter by dietary preference">
+            <option value="ALL">Veg & Non-Veg</option><option value="VEG">Vegetarian</option><option value="NON_VEG">Non-Vegetarian</option>
+          </select>
         </div>
 
         {/* Category Tabs */}
@@ -308,12 +322,11 @@ export default function POSPage() {
               <button
                 key={item.id}
                 onClick={() => addToCart(item)}
+                title={`${item.description ?? item.name} · about ${item.preparationTime ?? 15} min`}
                 className={`pos-item${inCart ? ' in-cart' : ''}`}
               >
                 <div className="pos-item-img">
-                  {item.image
-                    ? <img src={assetUrl(item.image)} alt={item.name} />
-                    : <span>{item.isVeg ? '🥗' : '🍗'}</span>}
+                  <MenuItemImage src={item.image} name={item.name} isVeg={item.isVeg} />
                   {inCart && <div className="pos-item-badge">{inCart.quantity}</div>}
                   <div className={`pos-item-veg ${item.isVeg ? 'veg' : 'nonveg'}`}>
                     <div className="pos-item-veg-dot" />
@@ -354,6 +367,7 @@ export default function POSPage() {
           <div className="pos-cart-items">
             {cart.map((item) => (
               <div key={item.id} className="cart-item">
+                <MenuItemImage src={item.image} name={item.name} isVeg={item.isVeg} className="cart-item-thumb" />
                 <div className="cart-item-info">
                   <div className="cart-item-name">{item.name}</div>
                   <div className="cart-item-price">
@@ -381,7 +395,7 @@ export default function POSPage() {
                 <input
                   type="number"
                   value={discount}
-                  onChange={(e) => setDiscount(Math.max(0, Number(e.target.value)))}
+                  onChange={(e) => setDiscount(Math.min(subtotal, Math.max(0, Number(e.target.value))))}
                   min="0"
                   className="pos-charge-input"
                 />
@@ -493,6 +507,11 @@ export default function POSPage() {
             )}
 
             {/* Place Order + Create Bill */}
+            {orderType === 'DINE_IN' && !tableId && (
+              <p className="form-hint" role="status" style={{ marginBottom: 'var(--sp-2)' }}>
+                Select an available table above, or change the order type to Takeaway.
+              </p>
+            )}
             <button
               onClick={() => orderMutation.mutate()}
               disabled={orderMutation.isPending || creatingBill || cart.length === 0 || !user?.branchId}
@@ -544,6 +563,7 @@ export default function POSPage() {
           data={receiptData}
           billId={billId ?? undefined}
           billNumber={billNumber ?? undefined}
+          orderId={savedOrderId ?? undefined}
           onClose={() => setShowPrint(false)}
           onPaymentConfirmed={handlePaymentConfirmed}
         />

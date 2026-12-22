@@ -79,23 +79,23 @@ export default function InventoryPage() {
   const lowCount = lowStock.length;
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
+    <div className="inventory-page space-y-5">
+      <div className="inventory-page-header flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Inventory</h1>
           {lowCount > 0 && <p className="text-sm text-red-500 font-medium">⚠️ {lowCount} item{lowCount > 1 ? 's' : ''} below minimum stock</p>}
         </div>
-        <div className="flex gap-2">
-          {tab === 'materials' && <button onClick={() => setModal('material')} className="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium">+ Add Material</button>}
-          {tab === 'suppliers' && <button onClick={() => setModal('supplier')} className="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium">+ Add Supplier</button>}
+        <div className="inventory-header-actions flex gap-2">
+          {tab === 'materials' && <button onClick={() => setModal('material')} className="inventory-add-btn text-white px-4 py-2 rounded-lg text-sm font-medium">+ Add Material</button>}
+          {tab === 'suppliers' && <button onClick={() => setModal('supplier')} className="inventory-add-btn text-white px-4 py-2 rounded-lg text-sm font-medium">+ Add Supplier</button>}
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-gray-200">
+      <div className="inventory-tabs flex gap-2 border-b border-gray-200">
         {(['materials', 'suppliers', 'purchase'] as Tab[]).map((t) => (
           <button key={t} onClick={() => setTab(t)}
-            className={`px-4 py-2 text-sm font-medium capitalize border-b-2 transition-colors ${tab === t ? 'border-amber-500 text-amber-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+            className={`inventory-tab px-4 py-2 text-sm font-medium capitalize border-b-2 transition-colors ${tab === t ? 'active border-amber-500 text-amber-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
             {t === 'purchase' ? 'Purchase Orders' : t}
           </button>
         ))}
@@ -103,10 +103,10 @@ export default function InventoryPage() {
 
       {/* Materials Tab */}
       {tab === 'materials' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="inventory-panel bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           {matLoading ? <div className="p-8 text-center text-gray-400">Loading...</div> : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="inventory-table w-full text-sm">
                 <thead>
                   <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
                     <th className="text-left px-5 py-3">Material</th>
@@ -155,9 +155,9 @@ export default function InventoryPage() {
 
       {/* Suppliers Tab */}
       {tab === 'suppliers' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="inventory-panel bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="inventory-table w-full text-sm">
               <thead>
                 <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
                   <th className="text-left px-5 py-3">Name</th>
@@ -183,9 +183,9 @@ export default function InventoryPage() {
 
       {/* Purchase Orders Tab */}
       {tab === 'purchase' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="inventory-panel bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="inventory-table w-full text-sm">
               <thead>
                 <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
                   <th className="text-left px-5 py-3">PO Number</th>

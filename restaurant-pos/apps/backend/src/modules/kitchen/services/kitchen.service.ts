@@ -1,13 +1,14 @@
 import { prisma } from '../../../config/database';
 import { AppError } from '../../../middleware/errorHandler';
 import { io } from '../../../server';
+import { cache } from '../../../config/redis';
 
 export const kitchenService = {
   async getLiveOrders(branchId: string) {
     return prisma.kOT.findMany({
       where: {
-        status: { in: ['PENDING', 'PREPARING'] },
-        order: { branchId, status: { in: ['CONFIRMED', 'PREPARING'] } },
+        status: { in: ['PENDING', 'PREPARING', 'READY'] },
+        order: { branchId, status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY'] } },
       },
       include: {
         order: {
@@ -30,6 +31,10 @@ export const kitchenService = {
 
     const updated = await prisma.kOT.update({ where: { id: kotId }, data: updateData });
 
+    if (status === 'PREPARING') {
+      await prisma.order.update({ where: { id: kot.orderId }, data: { status: 'PREPARING' } });
+    }
+
     // Notify front-of-house
     io.to(`branch:${kot.order.branchId}`).emit('kot-status-updated', {
       kotId,
@@ -48,6 +53,14 @@ export const kitchenService = {
         io.to(`branch:${kot.order.branchId}`).emit('order-ready', { orderId: kot.orderId });
       }
     }
+
+    if (status === 'DELIVERED') {
+      const activeKots = await prisma.kOT.count({ where: { orderId: kot.orderId, status: { not: 'DELIVERED' } } });
+      if (activeKots === 0) await prisma.order.update({ where: { id: kot.orderId }, data: { status: 'SERVED' } });
+    }
+
+    await cache.invalidatePattern(`orders:${kot.order.branchId}:*`);
+    await cache.invalidatePattern('reports:*');
 
     return updated;
   },

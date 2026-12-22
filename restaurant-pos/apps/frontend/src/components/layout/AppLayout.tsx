@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { io } from 'socket.io-client';
 import { useAuthStore } from '../../store/authStore';
 
 const NAV = [
@@ -35,8 +37,17 @@ const PAGE_TITLES: Record<string, { title: string; sub: string }> = {
 
 export default function AppLayout() {
   const { user, logout } = useAuthStore();
+  const [newOrderCount, setNewOrderCount] = useState(0);
   const location = useLocation();
   const page = PAGE_TITLES[location.pathname] ?? { title: 'Restaurant POS', sub: '' };
+
+  useEffect(() => {
+    if (!user?.branchId) return;
+    const socket = io();
+    socket.on('connect', () => socket.emit('join-branch', user.branchId));
+    socket.on('new-order', () => setNewOrderCount((count) => count + 1));
+    return () => { socket.disconnect(); };
+  }, [user?.branchId]);
 
   return (
     <div className="app-shell">
@@ -54,10 +65,16 @@ export default function AppLayout() {
             <NavLink
               key={item.to}
               to={item.to}
+              onClick={() => { if (item.to === '/orders') setNewOrderCount(0); }}
               className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
             >
               <span className="nav-item-icon">{item.icon}</span>
               <span className="nav-item-label">{item.label}</span>
+              {item.to === '/orders' && newOrderCount > 0 && (
+                <span className="nav-item-badge" aria-label={`${newOrderCount} new orders`}>
+                  {newOrderCount > 99 ? '99+' : newOrderCount}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -87,6 +104,9 @@ export default function AppLayout() {
           <div className="topbar-right">
             <span className="live-dot" />
             <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>Live</span>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={logout} aria-label="Log out">
+              Log out
+            </button>
           </div>
         </header>
 

@@ -28,6 +28,7 @@ interface Order {
   table?: { number: string };
   customer?: { name: string; phone: string };
   user?: { name: string };
+  bill?: { status: string; billNumber: string } | null;
   items: OrderItem[];
 }
 
@@ -139,7 +140,7 @@ export default function OrdersPage() {
               <thead>
                 <tr>
                   <th>Order #</th><th>Type</th><th>Table / Customer</th>
-                  <th>Items</th><th>Amount</th><th>Status</th><th>Time</th><th>Actions</th>
+                  <th>Items</th><th>Amount</th><th>Status</th><th>Payment</th><th>Time</th><th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -159,6 +160,7 @@ export default function OrdersPage() {
                     <td>
                       <span className={`badge status-${order.status}`}>{order.status}</span>
                     </td>
+                    <td><span className={`badge ${order.bill?.status === 'PAID' ? 'badge-success' : 'badge-gray'}`}>{order.bill?.status ?? 'UNBILLED'}</span></td>
                     <td className="col-muted">
                       {new Date(order.createdAt).toLocaleTimeString('en-IN', {
                         hour: '2-digit', minute: '2-digit',
@@ -314,6 +316,8 @@ export default function OrdersPage() {
       {printOrder && receiptData && (
         <PrintModal
           data={receiptData}
+          orderId={printOrder.id}
+          billNumber={printOrder.bill?.billNumber}
           onClose={() => setPrintOrder(null)}
         />
       )}

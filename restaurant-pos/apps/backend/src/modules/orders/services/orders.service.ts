@@ -28,6 +28,12 @@ interface CreateOrderInput {
 
 export const orderService = {
   async create(input: CreateOrderInput) {
+    if (input.type === 'DINE_IN' && !input.tableId) throw new AppError('Select an available table for dine-in', 400);
+    if (input.tableId) {
+      const table = await prisma.table.findUnique({ where: { id: input.tableId }, include: { floor: true } });
+      if (!table || !table.isActive || table.floor.branchId !== input.branchId) throw new AppError('Table not found for this branch', 404);
+      if (table.status !== 'AVAILABLE') throw new AppError('Table is not available', 409);
+    }
     const orderNumber = await generateOrderNumber();
 
     // Validate and price items
@@ -104,7 +110,8 @@ export const orderService = {
 
       // Update table status
       if (input.tableId) {
-        await tx.table.update({ where: { id: input.tableId }, data: { status: 'OCCUPIED' } });
+        const result = await tx.table.updateMany({ where: { id: input.tableId, status: 'AVAILABLE' }, data: { status: 'OCCUPIED' } });
+        if (result.count !== 1) throw new AppError('Table is no longer available', 409);
       }
 
       // Create KOT
@@ -178,6 +185,9 @@ export const orderService = {
   },
 
   async updateStatus(orderId: string, status: string) {
+    if (!['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED', 'REFUNDED'].includes(status)) {
+      throw new AppError('Invalid order status', 400);
+    }
     const order = await prisma.order.update({
       where: { id: orderId },
       data: { status: status as any },
@@ -191,6 +201,8 @@ export const orderService = {
     }
 
     io.to(`branch:${order.branchId}`).emit('order-status-updated', { orderId, status });
+    await cache.invalidatePattern(`orders:${order.branchId}:*`);
+    await cache.invalidatePattern('reports:*');
     return order;
   },
 
